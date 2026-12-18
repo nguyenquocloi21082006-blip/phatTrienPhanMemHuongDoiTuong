@@ -1,0 +1,20 @@
+# Build outputs
+bin/
+obj/
+
+# IDE & OS files
+.vs/
+.idea/
+*.user
+*.suo
+.DS_Store
+__MACOSX/
+
+# Archives & Logs & Env
+*.zip
+.env
+logs/
+club-log.txt
+
+# Separate nested git repository (has its own remote: IN4211-GK-0024419238-.git)
+IN4211-GK-0024419238-/

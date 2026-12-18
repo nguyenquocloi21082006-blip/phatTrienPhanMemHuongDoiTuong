@@ -1,0 +1,3634 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technical & Functional Specification - Hệ thống Xe buýt NGỌC THANH</title>
+  <style>
+    :root {
+      --blue-950: #082f49;
+      --blue-900: #0c4a6e;
+      --blue-800: #075985;
+      --blue-700: #0369a1;
+      --blue-600: #0284c7;
+      --blue-500: #0ea5e9;
+      --blue-100: #e0f2fe;
+      --blue-50:  #f0f9ff;
+
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+      --warn-bg: #fef3c7;
+      --warn-text: #b45309;
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
+
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(2, 132, 199, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 290px;
+      background: linear-gradient(180deg, var(--blue-950) 0%, var(--blue-900) 100%);
+      color: #e0f2fe;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 22px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sidebar-brand {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .sidebar-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 4px;
+    }
+
+    .sidebar-sub {
+      font-size: 12px;
+      color: #bae6fd;
+      margin-top: 4px;
+    }
+
+    .nav-group {
+      padding: 12px 12px 4px;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #7dd3fc;
+      padding: 6px 10px;
+      font-weight: 700;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 7px;
+      color: #e0f2fe;
+      text-decoration: none;
+      font-size: 13.5px;
+      margin-bottom: 3px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .nav-link.active {
+      background: var(--blue-600);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    /* Main Content */
+    .main {
+      margin-left: 290px;
+      flex: 1;
+      min-width: 0;
+      padding: 32px 40px 72px;
+      max-width: 1320px;
+    }
+
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--blue-950);
+      color: #ffffff;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-btn {
+      background: var(--blue-700);
+      color: #ffffff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    section {
+      margin-bottom: 42px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--blue-100);
+    }
+
+    .section-header h2 {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--blue-950);
+    }
+
+    .section-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--blue-100);
+      color: var(--blue-700);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--blue-900);
+      margin-bottom: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-box {
+      background: linear-gradient(180deg, var(--blue-50) 0%, #ffffff 100%);
+      border: 1px solid var(--blue-100);
+      border-radius: 9px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 11.5px;
+      color: var(--blue-700);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .kpi-value {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--blue-950);
+      margin-top: 4px;
+    }
+
+    .kpi-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--blue-50);
+      font-weight: 700;
+      color: var(--blue-950);
+      border-bottom: 2px solid var(--blue-100);
+    }
+
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    code {
+      background: var(--blue-50);
+      color: var(--blue-800);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      border: 1px solid var(--blue-100);
+    }
+
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .pill-blue { background: var(--blue-100); color: var(--blue-800); }
+    .pill-ok { background: var(--success-bg); color: var(--success-text); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .pill-err { background: var(--danger-bg); color: var(--danger-text); }
+
+    ul.clean-list, ol.clean-list {
+      padding-left: 18px;
+    }
+
+    ul.clean-list li, ol.clean-list li {
+      margin-bottom: 6px;
+    }
+
+    .callout-blue {
+      background: var(--blue-50);
+      border-left: 4px solid var(--blue-600);
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: var(--blue-950);
+      margin-top: 10px;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--blue-600);
+      color: #ffffff;
+      border-color: var(--blue-600);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* UI Mockup Frames (Blue Theme + DTHU Kit style) */
+    .phone-frame {
+      width: 390px;
+      max-width: 100%;
+      border: 8px solid var(--blue-950);
+      border-radius: 40px;
+      background: #f8fafc;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(8, 47, 73, 0.22);
+      margin: 0 auto;
+      position: relative;
+      padding-bottom: 20px;
+    }
+
+    /* Home indicator */
+    .phone-frame::after {
+      content: "";
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 132px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.55);
+    }
+
+    .phone-status {
+      background: var(--blue-950);
+      color: #bae6fd;
+      font-size: 11px;
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .phone-appbar {
+      background: linear-gradient(90deg, var(--blue-700), var(--blue-600));
+      color: #ffffff;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .phone-body {
+      padding: 12px;
+      font-size: 12.5px;
+    }
+
+    .mock-label {
+      font-size: 11px;
+      color: var(--blue-700);
+      font-weight: 700;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .mock-input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      background: var(--blue-50);
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .seat {
+      padding: 6px 4px;
+      text-align: center;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+    }
+
+    .seat-avail { background: var(--blue-50); color: var(--blue-700); border-color: #7dd3fc; }
+    .seat-booked { background: #f1f5f9; color: #94a3b8; text-decoration: line-through; }
+    .seat-picked { background: var(--blue-600); color: #ffffff; border-color: var(--blue-600); }
+
+    .web-frame {
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      background: #f8fafc;
+      overflow: hidden;
+      box-shadow: 0 16px 36px rgba(8, 47, 73, 0.14);
+    }
+
+
+
+
+    /* Realistic booking app mockup (M1) */
+    .phone-real .phone-status {
+      position: relative;
+      align-items: center;
+      padding: 11px 22px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .phone-real .phone-status::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 76px;
+      height: 19px;
+      border-radius: 999px;
+      background: #000000;
+      z-index: 2;
+    }
+
+    .status-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .battery {
+      width: 23px;
+      height: 11px;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      padding: 1.5px;
+      display: inline-flex;
+    }
+
+    .battery::after {
+      content: "";
+      flex: 1;
+      background: currentColor;
+      border-radius: 1px;
+    }
+
+    .phone-real .phone-appbar {
+      padding: 8px 16px;
+      gap: 10px;
+    }
+
+    .appbar-back {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+
+    .appbar-title {
+      flex: 1;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    .appbar-brand {
+      display: block;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      color: #bae6fd;
+      margin-bottom: 1px;
+    }
+
+    .appbar-step {
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .step-bar {
+      display: flex;
+      align-items: flex-start;
+      padding: 8px 18px 10px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    .step-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      color: #94a3b8;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .step.done .step-dot {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #ffffff;
+    }
+
+    .step.done { color: var(--blue-700); }
+
+    .step.active .step-dot {
+      border-color: var(--blue-600);
+      color: var(--blue-700);
+      box-shadow: 0 0 0 4px var(--blue-100);
+    }
+
+    .step.active { color: var(--blue-700); }
+
+    .step-line {
+      flex: 1;
+      height: 2px;
+      margin: 10px 8px 0;
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+
+    .step-line.done { background: var(--blue-600); }
+
+    .phone-real .phone-body {
+      padding: 10px 14px 2px;
+      font-size: 12px;
+    }
+
+    /* Trip summary card */
+    .trip-card {
+      background: #ffffff;
+      border: 1px solid var(--blue-100);
+      border-radius: 14px;
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.08);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .trip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px dashed #dbeafe;
+    }
+
+    .route-code {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--blue-700);
+      background: var(--blue-100);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .route-code-soft {
+      color: #0369a1;
+      background: #f1f5f9;
+      margin-left: 4px;
+    }
+
+    .trip-change {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--blue-600);
+    }
+
+    .trip-body { padding: 9px 12px 10px; }
+
+    .trip-route {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--blue-950);
+      letter-spacing: -0.2px;
+    }
+
+    .route-arrow {
+      color: var(--blue-500);
+      font-weight: 700;
+      margin: 0 2px;
+    }
+
+    .trip-date {
+      font-size: 10.5px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+
+    .tl-item {
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .tl-item:last-child { margin-bottom: 0; }
+
+    .tl-item:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: -15.5px;
+      top: 14px;
+      bottom: -10px;
+      border-left: 2px dotted #93c5fd;
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -20px;
+      top: 3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--blue-500);
+    }
+
+    .tl-dot-end {
+      background: var(--blue-700);
+      border-color: var(--blue-700);
+    }
+
+    .tl-time {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .tl-tag {
+      display: inline-block;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--blue-700);
+      background: var(--blue-100);
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+      vertical-align: 1px;
+    }
+
+    .tl-tag-end {
+      color: #0f766e;
+      background: #ccfbf1;
+    }
+
+    .tl-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 1px;
+    }
+
+    .tl-sub {
+      font-size: 9.5px;
+      color: #94a3b8;
+    }
+
+    .trip-foot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      background: var(--blue-50);
+      border-top: 1px solid var(--blue-100);
+    }
+
+    .trip-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--blue-800);
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .trip-price {
+      margin-left: auto;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--blue-700);
+    }
+
+    /* Seat map card */
+    .seat-card {
+      background: #ffffff;
+      border: 1px solid var(--blue-100);
+      border-radius: 14px;
+      padding: 9px 12px 10px;
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.06);
+    }
+
+    .seat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .seat-head .mock-label { margin: 0; font-size: 10.5px; }
+
+    .seat-count {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .seat-count strong { color: var(--blue-700); font-weight: 800; }
+
+    .bus-shell {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 6px;
+    }
+
+    .bus-front {
+      display: grid;
+      grid-template-columns: 1fr 1fr 22px 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+
+    .bus-driver,
+    .bus-door {
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 2px;
+      text-align: center;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #64748b;
+      background: #ffffff;
+    }
+
+    .bus-driver { grid-column: 1 / 3; }
+    .bus-door { grid-column: 4 / 6; color: var(--blue-600); border-color: #bae6fd; }
+
+    .seat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 22px 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+
+    .seat-row:last-child { margin-bottom: 0; }
+
+    .bus-shell .seat {
+      padding: 5.5px 0;
+      font-size: 10px;
+      border-radius: 5px;
+    }
+
+    .seat-booked {
+      text-decoration: none;
+      background: #e2e8f0;
+      color: #94a3b8;
+      border-color: #e2e8f0;
+    }
+
+    .seat-rear {
+      grid-column: 2 / 5;
+    }
+
+    .seat-legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 7px;
+      font-size: 9.5px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .seat-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lg {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .lg-avail { background: var(--blue-50); border: 1px solid #7dd3fc; }
+    .lg-picked { background: var(--blue-600); border: 1px solid var(--blue-600); }
+    .lg-booked { background: #e2e8f0; border: 1px solid #e2e8f0; }
+
+    .seat-note {
+      margin-top: 7px;
+      padding: 4px 8px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 9.5px;
+      color: #64748b;
+      line-height: 1.45;
+    }
+
+    .seat-note strong { color: #475569; }
+
+    /* Sticky bottom action bar */
+    .phone-cta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+    }
+
+    .cta-total small {
+      display: block;
+      font-size: 9.5px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .cta-total strong {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--blue-950);
+      letter-spacing: -0.3px;
+    }
+
+    .cta-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--blue-600), var(--blue-500));
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.3);
+    }
+
+    /* ---------- Shared realistic phone components (M2–M4) ---------- */
+    .appbar-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .appbar-pill-ok { background: #dcfce7; color: #15803d; }
+    .appbar-pill-warn { background: #fef3c7; color: #b45309; }
+    .phone-appbar.dark { background: linear-gradient(90deg, #0f172a, #1e293b); }
+
+    .app-tabs {
+      display: flex;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 6px 6px 2px;
+    }
+
+    .app-tab {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 0;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .app-tab svg { width: 17px; height: 17px; }
+    .app-tab.active { color: var(--blue-600); }
+
+    /* E-ticket (M2) */
+    .eticket {
+      position: relative;
+      background: #ffffff;
+      border: 1px solid var(--blue-100);
+      border-radius: 14px;
+      box-shadow: 0 8px 18px rgba(2, 132, 199, 0.08);
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+
+    .eticket-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, var(--blue-700), var(--blue-500));
+      color: #ffffff;
+    }
+
+    .eticket-brand {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .eticket-brand small {
+      display: block;
+      font-size: 7.5px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: #bae6fd;
+    }
+
+    .eticket-code {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .eticket-route {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 11px 14px 9px;
+    }
+
+    .eticket-route > div { min-width: 0; }
+
+    .eticket-route .right { text-align: right; }
+
+    .eticket-time {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--blue-950);
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+
+    .eticket-station {
+      font-size: 10px;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .eticket-arrow {
+      flex: 1;
+      text-align: center;
+      color: var(--blue-500);
+      font-size: 13px;
+      font-weight: 800;
+      padding-top: 1px;
+    }
+
+    .eticket-arrow small {
+      display: block;
+      font-size: 8px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .eticket-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 0 14px 11px;
+    }
+
+    .eticket-meta div {
+      background: var(--blue-50);
+      border-radius: 7px;
+      padding: 5px 7px;
+    }
+
+    .eticket-meta span {
+      display: block;
+      font-size: 8px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .eticket-meta strong {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--blue-950);
+    }
+
+    .eticket-perf {
+      position: relative;
+      border-top: 1.5px dashed #cbd5e1;
+      margin: 0 0 0;
+    }
+
+    .eticket-perf::before,
+    .eticket-perf::after {
+      content: "";
+      position: absolute;
+      top: -8px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f8fafc;
+    }
+
+    .eticket-perf::before { left: -8px; }
+    .eticket-perf::after { right: -8px; }
+
+    .eticket-qr {
+      padding: 11px 14px 9px;
+      text-align: center;
+    }
+
+    .qr-box {
+      width: 116px;
+      height: 116px;
+      margin: 0 auto 6px;
+      padding: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .qr-box svg { display: block; width: 100%; height: 100%; }
+
+    .checkin-code {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--blue-950);
+      line-height: 1.2;
+    }
+
+    .qr-hint {
+      font-size: 9.5px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .eticket-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #f8fafc;
+      border-top: 1px solid var(--blue-100);
+      font-size: 8.5px;
+      color: #64748b;
+    }
+
+    .eticket-foot strong {
+      display: block;
+      font-size: 10px;
+      color: var(--blue-900);
+      margin-top: 1px;
+    }
+
+    .eticket-foot .right { text-align: right; }
+
+    .notice-strip {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 9px;
+      color: #15803d;
+      margin-bottom: 9px;
+      line-height: 1.45;
+    }
+
+    .notice-strip strong { display: block; font-size: 9.5px; }
+
+    /* Tickets & cancellation (M3) */
+    .seg-tabs {
+      display: flex;
+      gap: 4px;
+      background: #eef2f7;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .seg-tab {
+      flex: 1;
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 7px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .seg-tab.active {
+      background: #ffffff;
+      color: var(--blue-700);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .ticket-item {
+      background: #ffffff;
+      border: 1px solid var(--blue-100);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.05);
+    }
+
+    .ticket-item.muted {
+      background: #fbfdff;
+      box-shadow: none;
+    }
+
+    .ti-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ti-code {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--blue-950);
+      letter-spacing: 0.2px;
+    }
+
+    .ti-route {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    .ti-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 10px;
+      font-size: 9px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .ti-meta b { color: #334155; font-weight: 700; }
+
+    .countdown {
+      margin-top: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .countdown p {
+      font-size: 9px;
+      color: #92400e;
+      font-weight: 600;
+    }
+
+    .countdown strong { color: #b45309; }
+
+    .count-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: #fde68a;
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .count-bar span {
+      display: block;
+      height: 100%;
+      background: #f59e0b;
+      border-radius: 999px;
+    }
+
+    .refund-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+      color: #475569;
+      margin-top: 8px;
+    }
+
+    .refund-row strong {
+      font-size: 12px;
+      font-weight: 800;
+      color: #15803d;
+    }
+
+    .btn-danger {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: #dc2626;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-disabled {
+      width: 100%;
+      margin-top: 7px;
+      padding: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .ti-policy {
+      font-size: 8.5px;
+      color: #94a3b8;
+      line-height: 1.45;
+      margin-top: 6px;
+    }
+
+    /* Conductor scanner (M4) */
+    .scan-card {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 9px;
+      color: #e2e8f0;
+    }
+
+    .scan-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 8.5px;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    .scan-top .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+      display: inline-block;
+    }
+
+    .scan-view {
+      position: relative;
+      height: 142px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #1e293b, #0b1220 72%);
+    }
+
+    .scan-view::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .scan-corner {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border: 3px solid #38bdf8;
+      z-index: 1;
+    }
+
+    .scan-corner.tl { top: 16px; left: 16px; border-right: none; border-bottom: none; border-radius: 7px 0 0 0; }
+    .scan-corner.tr { top: 16px; right: 16px; border-left: none; border-bottom: none; border-radius: 0 7px 0 0; }
+    .scan-corner.bl { bottom: 16px; left: 16px; border-right: none; border-top: none; border-radius: 0 0 0 7px; }
+    .scan-corner.br { bottom: 16px; right: 16px; border-left: none; border-top: none; border-radius: 0 0 7px 0; }
+
+    .scan-line {
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      top: 24%;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+      box-shadow: 0 0 12px #38bdf8;
+      animation: scanmove 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes scanmove {
+      from { top: 24%; }
+      to { top: 74%; }
+    }
+
+    .scan-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 8.5px;
+      color: #7dd3fc;
+      z-index: 1;
+    }
+
+    .scan-result {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: #052e16;
+      border: 1px solid #166534;
+    }
+
+    .scan-result strong {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #86efac;
+      letter-spacing: 0.4px;
+    }
+
+    .scan-result small {
+      font-size: 8.5px;
+      color: #4ade80;
+    }
+
+    .manual-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .manual-row .mock-input {
+      flex: 1;
+      margin: 0;
+      background: #ffffff;
+      font-size: 10px;
+      padding: 8px 10px;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 7px;
+      background: var(--blue-600);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pax-card {
+      background: #ffffff;
+      border: 1px solid var(--blue-100);
+      border-radius: 12px;
+      padding: 9px 11px;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.05);
+    }
+
+    .pax-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: var(--blue-700);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .pax-head span { color: #94a3b8; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+    .pax-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .pax-row:first-of-type { border-top: none; }
+
+    .pax-seat {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--blue-100);
+      color: var(--blue-800);
+      font-size: 9px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .pax-info { flex: 1; min-width: 0; }
+
+    .pax-info strong {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--blue-950);
+      letter-spacing: 0.3px;
+    }
+
+    .pax-info small {
+      display: block;
+      font-size: 8.5px;
+      color: #94a3b8;
+    }
+
+    /* ---------- Realistic portal shells (M5–M6) ---------- */
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 7px 12px;
+    }
+
+    .browser-dots { display: flex; gap: 5px; }
+
+    .browser-dots i {
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .browser-dots i:nth-child(1) { background: #fca5a5; }
+    .browser-dots i:nth-child(2) { background: #fcd34d; }
+    .browser-dots i:nth-child(3) { background: #86efac; }
+
+    .browser-url {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      max-width: 430px;
+      padding: 2px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background: #ffffff;
+      font-size: 9px;
+      color: #64748b;
+    }
+
+    .portal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 16px;
+      background: linear-gradient(90deg, var(--blue-950), var(--blue-800));
+      color: #ffffff;
+    }
+
+    .portal-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .portal-logo {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      display: grid;
+      place-items: center;
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0;
+    }
+
+    .portal-brand small {
+      display: block;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.7px;
+      color: #bae6fd;
+    }
+
+    .portal-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #e0f2fe;
+      text-align: right;
+    }
+
+    .portal-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      display: grid;
+      place-items: center;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .portal-layout {
+      display: grid;
+      grid-template-columns: 176px minmax(0, 1fr);
+      min-height: 380px;
+      background: #f8fafc;
+    }
+
+    .portal-side {
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+      padding: 12px 8px;
+    }
+
+    .portal-side-label {
+      font-size: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      font-weight: 800;
+      color: #94a3b8;
+      padding: 0 10px 6px;
+    }
+
+    .portal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 1px;
+    }
+
+    .portal-nav::before {
+      content: "";
+      flex: 0 0 auto;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .portal-nav.active {
+      background: var(--blue-50);
+      color: var(--blue-700);
+      font-weight: 800;
+    }
+
+    .portal-nav.active::before { background: var(--blue-600); }
+
+    .portal-main {
+      min-width: 0;
+      padding: 14px 16px 16px;
+      font-size: 11px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .page-head h4 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--blue-950);
+      letter-spacing: -0.2px;
+    }
+
+    .page-head p {
+      font-size: 9.5px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+
+    .portal-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 11px;
+    }
+
+    .p-kpi {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+
+    .p-kpi span {
+      display: block;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+
+    .p-kpi strong {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--blue-950);
+      margin-top: 2px;
+      letter-spacing: -0.3px;
+    }
+
+    .p-kpi small {
+      display: block;
+      font-size: 8.5px;
+      color: #94a3b8;
+      margin-top: 1px;
+    }
+
+    .p-kpi small b { color: #15803d; }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+
+    .filter-chip {
+      padding: 5px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      font-size: 9px;
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      border-color: var(--blue-400, #38bdf8);
+      background: var(--blue-50);
+      color: var(--blue-700);
+    }
+
+    .filter-bar .spacer { flex: 1; }
+
+    .table-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .portal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+    }
+
+    .portal-table th {
+      padding: 7px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    .portal-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 10px;
+      color: #334155;
+      vertical-align: middle;
+    }
+
+    .portal-table tr:last-child td { border-bottom: none; }
+
+    .portal-table .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .portal-table .strong { font-weight: 800; color: var(--blue-950); }
+    .portal-table .muted { color: #94a3b8; }
+
+    .portal-main .pill { font-size: 9px; padding: 2px 8px; }
+    .portal-table .pill { font-size: 8.5px; padding: 2px 7px; }
+
+    .p-btn {
+      padding: 6px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 9px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .p-btn-primary {
+      background: var(--blue-600);
+      border-color: var(--blue-600);
+      color: #ffffff;
+    }
+
+    .table-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 10px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+    }
+
+    .table-foot small { font-size: 8.5px; color: #94a3b8; }
+
+    .btn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .panel + .panel { margin-top: 10px; }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--blue-700);
+      margin-bottom: 8px;
+    }
+
+    .panel-title span {
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-transform: none;
+      color: #94a3b8;
+    }
+
+    .portal-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+    }
+
+    .route-list { display: flex; flex-direction: column; gap: 5px; }
+
+    .route-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .route-item.active {
+      border-color: #7dd3fc;
+      background: var(--blue-50);
+      box-shadow: inset 0 0 0 1px #bae6fd;
+    }
+
+    .route-badge {
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--blue-100);
+      color: var(--blue-800);
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .route-item.active .route-badge { background: var(--blue-600); color: #ffffff; }
+
+    .route-name { flex: 1; min-width: 0; }
+
+    .route-name strong {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--blue-950);
+    }
+
+    .route-name small { font-size: 8.5px; color: #94a3b8; }
+
+    .route-meta {
+      font-size: 8px;
+      color: #64748b;
+      text-align: right;
+      white-space: nowrap;
+      line-height: 1.5;
+    }
+
+    .p-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f8fafc;
+      font-size: 9.5px;
+      color: #334155;
+    }
+
+    .p-field span {
+      flex: 0 0 56px;
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: #94a3b8;
+    }
+
+    .map-panel {
+      position: relative;
+      height: 168px;
+      border: 1px solid #bae6fd;
+      border-radius: 9px;
+      overflow: hidden;
+      background-color: #f0f9ff;
+      background-image:
+        linear-gradient(rgba(2, 132, 199, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(2, 132, 199, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .map-panel .river {
+      position: absolute;
+      left: -30px;
+      bottom: -28px;
+      width: 300px;
+      height: 90px;
+      border-radius: 50%;
+      background: #bae6fd;
+      opacity: 0.6;
+      transform: rotate(-14deg);
+    }
+
+    .map-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+
+    .map-pin .pin-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--blue-600);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(8, 47, 73, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 8px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .map-pin .pin-pulse {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba(2, 132, 199, 0.35);
+      animation: pinpulse 2.2s ease-out infinite;
+    }
+
+    @keyframes pinpulse {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    .map-station {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--blue-700);
+      transform: translate(-50%, -50%);
+      z-index: 2;
+    }
+
+    .map-legend {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      display: flex;
+      gap: 9px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 7.5px;
+      font-weight: 600;
+      color: #475569;
+      z-index: 2;
+    }
+
+    .map-legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+    .map-legend i {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue-600);
+    }
+
+    .map-legend i.station { background: #ffffff; border: 1.5px solid var(--blue-700); }
+
+    .int-list { display: flex; flex-direction: column; gap: 5px; }
+
+    .int-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #ffffff;
+      font-size: 9px;
+      color: #64748b;
+    }
+
+    .int-row strong {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--blue-950);
+    }
+
+    @media (max-width: 960px) {
+      .portal-layout { grid-template-columns: 1fr; }
+      .portal-side { display: none; }
+      .portal-kpis { grid-template-columns: 1fr; }
+      .portal-split { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 960px) {
+      body { flex-direction: column; }
+      .mobile-topbar { display: flex; }
+      .sidebar {
+        transform: translateX(-100%);
+        top: 48px;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main {
+        margin-left: 0;
+        padding: 20px 16px 56px;
+      }
+      .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-topbar">
+    <span>TECH & BA SPEC — XE BUÝT NGỌC THANH</span>
+    <button class="menu-btn" onclick="toggleSidebar()">☰ Menu</button>
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">System & Technical Spec v2.0</div>
+      <div class="sidebar-title">Xe buýt NGỌC THANH</div>
+      <div class="sidebar-sub">.NET 10 • PostgreSQL • React + DTHU Kit</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">1. Nghiệp vụ & Phạm vi</div>
+      <a href="#overview" class="nav-link active">Tổng quan & Tech Stack</a>
+      <a href="#actors" class="nav-link">Đối tượng & Phân quyền (RBAC)</a>
+      <a href="#rules" class="nav-link">Quy tắc nghiệp vụ (BR-01..11)</a>
+      <a href="#flows" class="nav-link">Luồng xử lý End-to-End</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">2. Kiến trúc Backend (.NET 10)</div>
+      <a href="#backend-arch" class="nav-link">Clean Architecture & CQRS <span class="nav-badge">MediatR</span></a>
+      <a href="#database" class="nav-link">Thiết kế CSDL PostgreSQL <span class="nav-badge">ERD</span></a>
+      <a href="#api-spec" class="nav-link">REST API & Validation <span class="nav-badge">Fluent</span></a>
+      <a href="#integrations" class="nav-link">Tích hợp SMS, GPS & Payment</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">3. Kiến trúc Frontend (React)</div>
+      <a href="#frontend-arch" class="nav-link">React, Zustand, Zod & DTHU Kit</a>
+      <a href="#design-system" class="nav-link">Hệ thống màu Xanh dương</a>
+      <a href="#mockups" class="nav-link">UI Wireframes (Blue Theme) <span class="nav-badge">6</span></a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">4. Rủi ro & Làm rõ KH</div>
+      <a href="#gaps" class="nav-link">Mâu thuẫn & Rủi ro <span class="nav-badge">5</span></a>
+      <a href="#questions" class="nav-link">Câu hỏi chốt khách hàng <span class="nav-badge">14</span></a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- SECTION 1: OVERVIEW -->
+    <section id="overview">
+      <div class="section-header">
+        <h2>1. Tổng quan hệ thống & Công nghệ áp dụng</h2>
+        <span class="section-tag">Đồng Tháp • .NET 10 + React</span>
+      </div>
+
+      <div class="grid-4">
+        <div class="kpi-box">
+          <div class="kpi-label">Phạm vi khai thác</div>
+          <div class="kpi-value">10 Tuyến • 20 Chuyến</div>
+          <div class="kpi-desc">Nội tỉnh Đồng Tháp, 2 chuyến/ngày/tuyến</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Đội xe & Trạm</div>
+          <div class="kpi-value">10 Xe (29 chỗ) • 12 Trạm</div>
+          <div class="kpi-desc">2 trạm chính + 10 trạm trung chuyển + dọc đường</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Backend Stack</div>
+          <div class="kpi-value">.NET 10 & PostgreSQL</div>
+          <div class="kpi-desc">Clean Arch, MediatR, CQRS, FluentValidation</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Frontend Stack</div>
+          <div class="kpi-value">React + DTHU Kit</div>
+          <div class="kpi-desc">Axios, Zod, Zustand, Tailwind (Blue Theme)</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3>Mục tiêu kiến trúc & nghiệp vụ</h3>
+        <p>
+          Xây dựng hệ thống quản lý vận hành và bán vé xe buýt <strong>NGỌC THANH</strong> tại tỉnh <strong>Đồng Tháp</strong> theo kiến trúc tách biệt Backend API và Frontend SPA/PWA. Hệ thống đảm bảo tính nhất quán dữ liệu đặt ghế theo thời gian thực (tránh trùng ghế), tính giá tự động <strong>5.000đ/km</strong>, phát hành vé điện tử (<strong>QR + mã số check-in</strong>, nơi đậu xe, biển số), nhắc lịch tự động qua <strong>SMS</strong>, hỗ trợ lơ xe check-in (kể cả khách đón dọc đường), hủy/hoàn vé trước <strong>2 tiếng</strong> và đối soát doanh thu theo chu kỳ <strong>tháng</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ACTORS -->
+    <section id="actors">
+      <div class="section-header">
+        <h2>2. Đối tượng sử dụng (Actors) & Phân quyền RBAC</h2>
+        <span class="section-tag">5 Roles • JWT + Policy</span>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:16%;">Role</th>
+              <th style="width:16%;">Tài khoản</th>
+              <th style="width:46%;">Chức năng & Quyền hạn</th>
+              <th style="width:22%;">Ràng buộc nghiệp vụ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Customer</strong><br/><span class="pill pill-blue">Khách hàng</span></td>
+              <td>Đăng ký / Đăng nhập</td>
+              <td>Tìm tuyến/chuyến, chọn điểm lên/xuống (trạm hoặc dọc đường), chọn ghế xe 29 chỗ, thanh toán (chuyển khoản, tiền mặt, cổng TT điện tử), xem vé (QR + mã số, nơi đậu, biển số), hủy vé trước 2h, nhận SMS.</td>
+              <td>Không được đổi ghế sau khi đặt vé thành công.</td>
+            </tr>
+            <tr>
+              <td><strong>Conductor</strong><br/><span class="pill pill-blue">Lơ xe</span></td>
+              <td>Tài khoản nội bộ</td>
+              <td>Quét mã QR hoặc nhập mã số check-in khi khách lên xe (bao gồm khách đón dọc đường), xem danh sách hành khách & sơ đồ ghế theo chuyến.</td>
+              <td>Chịu trách nhiệm xác nhận check-in trực tiếp trên xe.</td>
+            </tr>
+            <tr>
+              <td><strong>Driver</strong><br/><span class="pill pill-blue">Tài xế</span></td>
+              <td>Tài khoản nội bộ</td>
+              <td>Xem lịch phân công chạy xe, thông tin tuyến/trạm, cập nhật trạng thái khởi hành/hoàn thành chuyến và đồng bộ tín hiệu GPS.</td>
+              <td>Cần chốt thêm quyền thao tác chi tiết so với Lơ xe.</td>
+            </tr>
+            <tr>
+              <td><strong>Staff</strong><br/><span class="pill pill-blue">Nhân viên</span></td>
+              <td>Tài khoản nội bộ</td>
+              <td>Thực hiện đối soát và duyệt doanh thu theo chu kỳ tháng; xem/xuất báo cáo doanh thu theo tuyến, số vé đã bán (Excel/PDF).</td>
+              <td>Trạm trung chuyển <strong>không</strong> bán vé.</td>
+            </tr>
+            <tr>
+              <td><strong>Admin</strong><br/><span class="pill pill-blue">Quản trị viên</span></td>
+              <td>Tài khoản quản trị</td>
+              <td>CRUD tuyến, lịch chạy, trạm (trạm chính / trạm trung chuyển), quản lý 10 xe 29 chỗ, phân quyền tài khoản, cấu hình đơn giá/chính sách, giám sát GPS & báo cáo tổng hợp.</td>
+              <td>Toàn quyền cấu hình danh mục vận hành.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: BUSINESS RULES -->
+    <section id="rules">
+      <div class="section-header">
+        <h2>3. Quy tắc nghiệp vụ cốt lõi (Business Rules)</h2>
+        <span class="section-tag">BR-01 → BR-11</span>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:10%;">Mã BR</th>
+              <th style="width:24%;">Nhóm quy tắc</th>
+              <th style="width:66%;">Mô tả chi tiết & Ánh xạ kỹ thuật</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>BR-01</strong></td>
+              <td>Phạm vi & Hạ tầng</td>
+              <td>Khai thác nội tỉnh Đồng Tháp: <strong>2 trạm chính</strong>, <strong>10 trạm trung chuyển</strong>, đội xe <strong>10 xe 29 chỗ</strong> (ghế ngồi).</td>
+            </tr>
+            <tr>
+              <td><strong>BR-02</strong></td>
+              <td>Tần suất tuyến</td>
+              <td><strong>10 tuyến</strong>, mỗi tuyến <strong>2 chuyến/ngày</strong> (tổng 20 chuyến/ngày).</td>
+            </tr>
+            <tr>
+              <td><strong>BR-03</strong></td>
+              <td>Công thức giá vé</td>
+              <td><code>TicketPrice = DistanceKm × 5000</code> (đơn giá cấu hình 5.000 VNĐ/km).</td>
+            </tr>
+            <tr>
+              <td><strong>BR-04</strong></td>
+              <td>Đặt ghế cố định</td>
+              <td>Đặt vé gắn liền với <strong>số ghế</strong> cụ thể (01–29). <strong>Cấm đổi ghế</strong> sau khi vé đã đặt.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-05</strong></td>
+              <td>Bán vé tại trạm</td>
+              <td><strong>Trạm trung chuyển không bán vé</strong> (<code>IsTicketSellingAllowed = false</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>BR-06</strong></td>
+              <td>Đón/trả dọc đường</td>
+              <td>Cho phép khách lên/xuống dọc đường ngoài trạm; bắt buộc có <strong>mã check-in</strong> khi lên xe.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-07</strong></td>
+              <td>Thông tin vé & Soát vé</td>
+              <td>Vé phát hành có <strong>mã QR</strong>, <strong>mã số check-in</strong>, <strong>nơi đậu xe</strong> và <strong>biển số xe</strong>. Lơ xe kiểm tra và xác nhận check-in khi khách lên xe.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-08</strong></td>
+              <td>Hủy & Hoàn vé</td>
+              <td>Được hủy vé, hoàn vé và hoàn tiền nếu thực hiện <strong>trước ≥ 2 tiếng</strong> so với mốc thời gian quy định (<code>DepartureTime - Now >= 2 hours</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>BR-09</strong></td>
+              <td>Thông báo SMS</td>
+              <td>Gửi SMS thông tin vé ngay sau khi đặt thành công và SMS nhắc giờ trước khi xe khởi hành.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-10</strong></td>
+              <td>Cập nhật danh mục</td>
+              <td>Chỉ <strong>Admin</strong> được cập nhật thông tin tuyến, lịch chạy và trạm.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-11</strong></td>
+              <td>Đối soát & Báo cáo</td>
+              <td>Đối soát doanh thu theo <strong>chu kỳ tháng</strong> do <strong>Nhân viên</strong> thực hiện và duyệt. Báo cáo gồm doanh thu theo tuyến, số vé đã bán; hỗ trợ xuất Excel/PDF và phục vụ gửi cơ quan quản lý nhà nước.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 4: FLOWS -->
+    <section id="flows">
+      <div class="section-header">
+        <h2>4. Luồng nghiệp vụ End-to-End</h2>
+        <span class="section-tag">Core Workflows</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Luồng A: Tìm chuyến, Đặt vé & Phát hành QR/SMS</h3>
+          <ol class="clean-list">
+            <li>Khách đăng nhập, chọn tuyến, ngày/chuyến, điểm lên & điểm xuống (trạm hoặc dọc đường).</li>
+            <li>Backend tính <code>DistanceKm</code> và tổng tiền (<code>5.000đ/km</code>), trả về sơ đồ 29 ghế thời gian thực.</li>
+            <li>Khách chọn ghế trống → gửi <code>CreateBookingCommand</code>. Hệ thống khóa ghế (Optimistic/Pessimistic Lock) tránh đặt trùng.</li>
+            <li>Khách hoàn tất thanh toán (Chuyển khoản / Tiền mặt / Cổng TT điện tử).</li>
+            <li>Hệ thống sinh <strong>Mã QR + Mã số check-in</strong>, gán <strong>biển số xe</strong> & <strong>nơi đậu xe</strong>, đẩy sự kiện gửi <strong>SMS</strong> xác nhận vé.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Luồng B: Check-in dọc đường, Hủy vé & Đối soát tháng</h3>
+          <ol class="clean-list">
+            <li><strong>Check-in trên xe:</strong> Lơ xe quét QR hoặc nhập mã check-in → gọi <code>CheckInTicketCommand</code> → chuyển trạng thái vé sang <code>CheckedIn</code>.</li>
+            <li><strong>Hủy vé (≥ 2h):</strong> Khách gửi <code>CancelTicketCommand</code> → FluentValidation & Domain kiểm tra mốc trước 2 tiếng → giải phóng ghế, tạo yêu cầu hoàn tiền và gửi SMS thông báo.</li>
+            <li><strong>Đối soát tháng:</strong> Đầu tháng kế tiếp, Nhân viên tổng hợp dữ liệu vé bán/hủy/doanh thu theo tuyến → nhấn duyệt chốt kỳ tháng → xuất Excel/PDF.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: BACKEND ARCHITECTURE (.NET 10) -->
+    <section id="backend-arch">
+      <div class="section-header">
+        <h2>5. Kiến trúc Backend (.NET 10, Clean Architecture, MediatR, CQRS)</h2>
+        <span class="section-tag">.NET 10 LTS • Clean Architecture</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Cấu trúc Solution (.NET 10)</h3>
+          <pre>NgocThanhBus.sln
+├── src/
+│   ├── NgocThanhBus.Domain/            # Entities, ValueObjects, DomainEvents, Enums
+│   │   ├── Entities/                   # Route, Trip, Station, Bus, Seat, Ticket, Reconciliation
+│   │   └── Exceptions/                 # SeatAlreadyBookedException, CancellationWindowExpiredException
+│   ├── NgocThanhBus.Application/       # CQRS Commands/Queries, Behaviors, Interfaces
+│   │   ├── Common/Behaviors/           # ValidationBehavior, LoggingBehavior, TransactionBehavior
+│   │   ├── Features/Bookings/          # CreateBookingCommand, CancelTicketCommand, CheckInCommand
+│   │   ├── Features/Trips/             # SearchTripsQuery, GetSeatMapQuery
+│   │   └── Features/Reconciliations/   # ApproveMonthlyReconciliationCommand, ExportReportQuery
+│   ├── NgocThanhBus.Infrastructure/    # EF Core 10 (Npgsql), Redis, SMS, Payment, GPS
+│   │   ├── Persistence/                # AppDbContext, Configurations, Migrations
+│   │   └── ExternalServices/           # SmsGatewayService, PaymentGatewayService, GpsTrackingService
+│   └── NgocThanhBus.WebApi/            # Minimal APIs / Controllers, JWT Auth, RateLimiter, OpenAPI
+└── tests/
+    ├── NgocThanhBus.UnitTests/
+    └── NgocThanhBus.IntegrationTests/</pre>
+        </div>
+
+        <div class="card">
+          <h3>Pipeline xử lý MediatR + CQRS + FluentValidation</h3>
+          <ul class="clean-list">
+            <li><strong>Command / Query Separation:</strong>
+              <ul>
+                <li><code>Commands</code> (ghi dữ liệu): đi qua <code>ValidationBehavior</code> → <code>TransactionBehavior</code> (EF Core Transaction) → Handler → Domain Events (gửi SMS, ghi Audit Log).</li>
+                <li><code>Queries</code> (đọc dữ liệu): sử dụng <code>AsNoTracking()</code>, Dapper hoặc EF Core Projection trực tiếp ra DTO để tối ưu tốc độ tra cứu tuyến/ghế/báo cáo.</li>
+              </ul>
+            </li>
+            <li><strong>Chống trùng ghế (Concurrency Control):</strong> Sử dụng PostgreSQL <code>UNIQUE (trip_id, seat_number)</code> kết hợp kiểm tra trạng thái vé <code>Active</code> và khóa giao dịch ngắn hạn khi giữ ghế.</li>
+            <li><strong>Background Worker (.NET 10 <code>BackgroundService</code>):</strong>
+              <ul>
+                <li>Job quét mỗi 5 phút để gửi <strong>SMS nhắc giờ khởi hành</strong> trước giờ xe chạy.</li>
+                <li>Job đồng bộ tọa độ GPS của 10 xe 29 chỗ và nhả ghế giữ quá hạn thanh toán.</li>
+              </ul>
+            </li>
+          </ul>
+          <div class="callout-blue">
+            <strong>Quy tắc cấm đổi ghế (BR-04):</strong> Không cung cấp endpoint <code>ChangeSeatCommand</code>. Nếu khách muốn đổi ghế khi còn trước ≥ 2 tiếng, hệ thống hướng dẫn hủy vé cũ và đặt vé mới.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: POSTGRESQL DATABASE -->
+    <section id="database">
+      <div class="section-header">
+        <h2>6. Thiết kế Cơ sở dữ liệu (PostgreSQL 17+)</h2>
+        <span class="section-tag">Relational Schema & Constraints</span>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%;">Bảng (Table)</th>
+              <th style="width:47%;">Các cột chính (Columns)</th>
+              <th style="width:35%;">Ràng buộc & Index quan trọng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>users</code></td>
+              <td><code>id (uuid)</code>, <code>full_name</code>, <code>phone_number</code>, <code>password_hash</code>, <code>role</code> (Customer, Conductor, Driver, Staff, Admin), <code>is_active</code>, <code>created_at</code></td>
+              <td><code>UNIQUE(phone_number)</code>; Index theo <code>role</code>.</td>
+            </tr>
+            <tr>
+              <td><code>stations</code></td>
+              <td><code>id (uuid)</code>, <code>code</code>, <code>name</code>, <code>station_type</code> (Main, Transfer), <code>address</code>, <code>lat</code>, <code>lng</code>, <code>can_sell_ticket</code>, <code>parking_bay_info</code></td>
+              <td><code>station_type = 'Transfer'</code> bắt buộc <code>can_sell_ticket = false</code> (BR-05).</td>
+            </tr>
+            <tr>
+              <td><code>routes</code></td>
+              <td><code>id (uuid)</code>, <code>code</code>, <code>name</code>, <code>origin_station_id</code>, <code>destination_station_id</code>, <code>total_distance_km</code>, <code>price_per_km</code> (default 5000), <code>is_active</code></td>
+              <td>FK tới <code>stations</code>; <code>price_per_km > 0</code>.</td>
+            </tr>
+            <tr>
+              <td><code>route_stops</code></td>
+              <td><code>id (uuid)</code>, <code>route_id</code>, <code>station_id (nullable)</code>, <code>stop_name</code>, <code>stop_order</code>, <code>distance_from_origin_km</code>, <code>allow_roadside_pickup</code></td>
+              <td>Dùng tính <code>DistanceKm</code> giữa 2 điểm lên/xuống (trạm hoặc mốc km dọc đường).</td>
+            </tr>
+            <tr>
+              <td><code>buses</code></td>
+              <td><code>id (uuid)</code>, <code>license_plate</code>, <code>seat_capacity</code> (default 29), <code>gps_device_id</code>, <code>status</code></td>
+              <td><code>UNIQUE(license_plate)</code>; cố định 10 xe, 29 chỗ.</td>
+            </tr>
+            <tr>
+              <td><code>trips</code></td>
+              <td><code>id (uuid)</code>, <code>route_id</code>, <code>bus_id</code>, <code>driver_id</code>, <code>conductor_id</code>, <code>service_date</code>, <code>departure_time</code>, <code>parking_location</code>, <code>status</code></td>
+              <td>Index <code>(route_id, service_date)</code>; lưu <code>parking_location</code> hiển thị lên vé (BR-07).</td>
+            </tr>
+            <tr>
+              <td><code>tickets</code></td>
+              <td><code>id (uuid)</code>, <code>ticket_code</code>, <code>checkin_code</code>, <code>qr_payload</code>, <code>trip_id</code>, <code>customer_id</code>, <code>seat_number</code> (1..29), <code>pickup_point</code>, <code>dropoff_point</code>, <code>distance_km</code>, <code>total_amount</code>, <code>payment_method</code>, <code>payment_status</code>, <code>ticket_status</code> (Booked, CheckedIn, Cancelled, Refunded), <code>checked_in_at</code>, <code>checked_in_by</code>, <code>cancelled_at</code></td>
+              <td>Partial Unique Index: <code>UNIQUE(trip_id, seat_number) WHERE ticket_status IN ('Booked','CheckedIn')</code>.</td>
+            </tr>
+            <tr>
+              <td><code>monthly_reconciliations</code></td>
+              <td><code>id (uuid)</code>, <code>year</code>, <code>month</code>, <code>route_id</code>, <code>total_tickets_sold</code>, <code>total_tickets_cancelled</code>, <code>gross_revenue</code>, <code>refund_amount</code>, <code>net_revenue</code>, <code>status</code> (Draft, Approved), <code>approved_by</code>, <code>approved_at</code></td>
+              <td><code>UNIQUE(year, month, route_id)</code>; <code>approved_by</code> FK tới <code>users</code> (Role Staff).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 7: REST API & FLUENT VALIDATION -->
+    <section id="api-spec">
+      <div class="section-header">
+        <h2>7. Danh mục REST API & Quy tắc FluentValidation</h2>
+        <span class="section-tag">/api/v1/* • ProblemDetails (RFC 7807)</span>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:10%;">Method</th>
+              <th style="width:28%;">Endpoint</th>
+              <th style="width:14%;">Role</th>
+              <th style="width:48%;">Mô tả & Quy tắc FluentValidation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pill-blue">GET</span></td>
+              <td><code>/api/v1/trips/search</code></td>
+              <td>Public / Customer</td>
+              <td>Tìm chuyến theo ngày, tuyến, điểm lên/xuống; trả về giá dự kiến (<code>km × 5.000đ</code>) và số ghế trống.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-blue">GET</span></td>
+              <td><code>/api/v1/trips/{tripId}/seats</code></td>
+              <td>Customer / Staff</td>
+              <td>Lấy sơ đồ 29 ghế (<code>Available</code>, <code>Booked</code>, <code>CheckedIn</code>) theo thời gian thực.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-ok">POST</span></td>
+              <td><code>/api/v1/tickets</code></td>
+              <td>Customer</td>
+              <td><strong>CreateBookingCommand:</strong> Validate <code>SeatNumber</code> ∈ [1..29], <code>DistanceKm > 0</code>, chuyến chưa khởi hành, ghế chưa có người đặt. Trả về vé kèm QR + <code>checkin_code</code>.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-err">POST</span></td>
+              <td><code>/api/v1/tickets/{id}/cancel</code></td>
+              <td>Customer</td>
+              <td><strong>CancelTicketCommand:</strong> Validate vé ở trạng thái <code>Booked</code> (chưa check-in) và <code>Trip.DepartureTime - UtcNow >= TimeSpan.FromHours(2)</code> (BR-08).</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-ok">POST</span></td>
+              <td><code>/api/v1/tickets/check-in</code></td>
+              <td>Conductor</td>
+              <td><strong>CheckInTicketCommand:</strong> Nhận <code>qrPayload</code> hoặc <code>checkinCode</code>; validate đúng chuyến xe của lơ xe, vé hợp lệ, chưa check-in trước đó.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-warn">PUT</span></td>
+              <td><code>/api/v1/admin/routes/{id}</code></td>
+              <td>Admin</td>
+              <td><strong>UpdateRouteCommand:</strong> Cập nhật tuyến, lịch chạy, trạm; validate trạm trung chuyển không bật cờ bán vé.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-ok">POST</span></td>
+              <td><code>/api/v1/reconciliations/approve</code></td>
+              <td>Staff</td>
+              <td><strong>ApproveMonthlyReconciliationCommand:</strong> Duyệt đối soát doanh thu tháng; validate kỳ đối soát đã kết thúc và khớp số liệu giao dịch.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-blue">GET</span></td>
+              <td><code>/api/v1/reports/export</code></td>
+              <td>Staff / Admin</td>
+              <td>Xuất báo cáo doanh thu theo tuyến, số vé bán ra định dạng <code>?format=xlsx|pdf</code> (hỗ trợ mẫu báo cáo cơ quan QLNN).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 8: INTEGRATIONS -->
+    <section id="integrations">
+      <div class="section-header">
+        <h2>8. Tích hợp dịch vụ ngoài (SMS, Thanh toán, GPS)</h2>
+        <span class="section-tag">Infrastructure Adapters</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. SMS Gateway (BR-09)</h3>
+          <ul class="clean-list">
+            <li><strong>Trigger 1 (Đặt vé xong):</strong> Gửi mã vé, mã check-in, số ghế, biển số xe, nơi đậu xe và giờ chạy.</li>
+            <li><strong>Trigger 2 (Nhắc giờ):</strong> Background job gửi SMS trước giờ khởi hành (ví dụ trước 60 phút).</li>
+            <li>Lưu bảng <code>sms_logs</code> để theo dõi trạng thái gửi/thử lại (Retry policy với Polly).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>2. Thanh toán & Hoàn tiền</h3>
+          <ul class="clean-list">
+            <li>Hỗ trợ 3 phương thức: Chuyển khoản ngân hàng (VietQR), Tiền mặt, và Cổng thanh toán điện tử (Webhook xác nhận giao dịch).</li>
+            <li>Sử dụng <code>Idempotency-Key</code> trên API thanh toán/hoàn tiền để tránh trừ tiền hoặc hoàn tiền 2 lần.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>3. Định vị GPS đội xe</h3>
+          <ul class="clean-list">
+            <li>Adapter nhận dữ liệu tọa độ từ thiết bị GPS gắn trên 10 xe 29 chỗ.</li>
+            <li>Hiển thị vị trí xe trực tuyến cho Admin giám sát vận hành và hỗ trợ xác định điểm đón dọc đường.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9: FRONTEND ARCHITECTURE -->
+    <section id="frontend-arch">
+      <div class="section-header">
+        <h2>9. Kiến trúc Frontend (React, Axios, Zod, Zustand, Tailwind, DTHU Kit)</h2>
+        <span class="section-tag">React 19 • DTHU Kit • TypeScript</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Cấu trúc thư mục & Luồng dữ liệu Frontend</h3>
+          <pre>src/
+├── api/
+│   ├── axiosClient.ts          # Axios instance, JWT Interceptor, Refresh Token
+│   └── endpoints/              # trips.api.ts, tickets.api.ts, reports.api.ts
+├── schemas/                    # Zod schemas validate form & API response
+│   ├── booking.schema.ts       # Validate điểm lên/xuống, ghế 1..29, SĐT
+│   └── routeAdmin.schema.ts    # Validate tuyến, lịch chạy, đơn giá 5.000đ/km
+├── stores/                     # Zustand global state
+│   ├── useAuthStore.ts         # User profile, JWT token, Role (RBAC guard)
+│   └── useBookingStore.ts      # Tuyến chọn, điểm đón dọc đường, ghế chọn, tổng km
+├── components/                 # Wrapper tích hợp DTHU Kit + Tailwind CSS
+│   └── dthu-ui/                # Button, Table, Modal, Badge, Input theo DTHU Kit
+└── pages/
+    ├── customer/               # SearchTrip, SeatSelection, MyTickets, CancelTicket
+    ├── conductor/              # QrScannerCheckIn, PassengerManifest
+    ├── staff/                  # MonthlyReconciliation, RevenueReports
+    └── admin/                  # RouteManager, StationManager, GpsMonitor</pre>
+        </div>
+
+        <div class="card">
+          <h3>Chi tiết tích hợp từng thư viện</h3>
+          <ul class="clean-list">
+            <li><strong>React mới nhất + TypeScript:</strong> Phân tách route theo Role (<code>ProtectedRoute</code>) cho Khách hàng, Lơ xe, Tài xế, Nhân viên và Admin; tối ưu mobile-first cho Khách hàng và Lơ xe quét QR.</li>
+            <li><strong>DTHU Kit (<code>dthu-kit.anhdev99.com</code>) + Tailwind CSS:</strong> Sử dụng bộ component chuẩn của DTHU Kit (Form, DataTable, Modal, Toast, Badge, Card) kết hợp utility classes của Tailwind CSS để đồng bộ layout và giảm thời gian dựng UI.</li>
+            <li><strong>Zustand:</strong> Quản lý trạng thái phiên đăng nhập (<code>useAuthStore</code> với persist storage) và luồng đặt vé 3 bước (<code>useBookingStore</code>: giữ thông tin tuyến, điểm đón dọc đường, ghế đang chọn).</li>
+            <li><strong>Zod:</strong> Validate dữ liệu đầu vào phía client (số điện thoại VN, điểm lên/xuống, bắt buộc chọn ghế, kiểm tra điều kiện hủy trước 2h) và parse response từ API để đảm bảo type-safety.</li>
+            <li><strong>Axios:</strong> Cấu hình Interceptor tự động đính kèm <code>Authorization: Bearer &lt;token&gt;</code>, chuẩn hóa lỗi <code>ProblemDetails</code> từ .NET 10 để hiển thị thông báo tiếng Việt thân thiện.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 10: BLUE DESIGN SYSTEM -->
+    <section id="design-system">
+      <div class="section-header">
+        <h2>10. Hệ thống thiết kế màu Xanh dương (Blue Design System)</h2>
+        <span class="section-tag">Tailwind CSS + DTHU Kit Tokens</span>
+      </div>
+
+      <div class="card">
+        <p style="margin-bottom:14px;">
+          Giao diện sử dụng dải màu <strong>Xanh dương (Sky / Ocean Blue)</strong> làm chủ đạo, tạo cảm giác tin cậy, sạch sẽ, dễ nhận diện thương hiệu vận tải hành khách công cộng và đảm bảo độ tương phản cao ngoài trời cho Lơ xe/Khách hàng.
+        </p>
+
+        <div class="grid-4" style="margin-bottom:16px;">
+          <div style="background:#0284c7;color:#fff;padding:14px;border-radius:8px;">
+            <strong>Primary 600</strong><br/><code>#0284C7</code>
+            <div style="font-size:12px;margin-top:4px;">Nút CTA chính, ghế đang chọn, tab active</div>
+          </div>
+          <div style="background:#0369a1;color:#fff;padding:14px;border-radius:8px;">
+            <strong>Primary Hover 700</strong><br/><code>#0369A1</code>
+            <div style="font-size:12px;margin-top:4px;">Trạng thái hover nút, AppBar header</div>
+          </div>
+          <div style="background:#0c4a6e;color:#fff;padding:14px;border-radius:8px;">
+            <strong>Navy Sidebar 900</strong><br/><code>#0C4A6E</code>
+            <div style="font-size:12px;margin-top:4px;">Thanh điều hướng Admin / Nhân viên</div>
+          </div>
+          <div style="background:#e0f2fe;color:#082f49;padding:14px;border-radius:8px;border:1px solid #bae6fd;">
+            <strong>Surface Tint 100</strong><br/><code>#E0F2FE</code>
+            <div style="font-size:12px;margin-top:4px;">Nền thẻ nổi bật, badge thông tin, ghế trống</div>
+          </div>
+        </div>
+
+        <pre>// tailwind.config.ts — Override theme tokens cho DTHU Kit
+export default {
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          50: '#f0f9ff',
+          100: '#e0f2fe',
+          500: '#0ea5e9',
+          600: '#0284c7', // Màu thương hiệu chính NGỌC THANH
+          700: '#0369a1',
+          900: '#0c4a6e',
+          950: '#082f49',
+        }
+      }
+    }
+  }
+}</pre>
+      </div>
+    </section>
+
+    <!-- SECTION 11: MOCKUPS -->
+    <section id="mockups">
+      <div class="section-header">
+        <h2>11. Mockup UI các màn hình chính (Hệ thống màu Xanh dương)</h2>
+        <span class="section-tag">DTHU Kit Wireframes (6 màn hình)</span>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="openMockup('m1', this)">1. Đặt vé & Chọn ghế (KH)</button>
+        <button class="tab-btn" onclick="openMockup('m2', this)">2. Vé điện tử & QR (KH)</button>
+        <button class="tab-btn" onclick="openMockup('m3', this)">3. Hủy vé trước 2h (KH)</button>
+        <button class="tab-btn" onclick="openMockup('m4', this)">4. Soát vé & Check-in (Lơ xe)</button>
+        <button class="tab-btn" onclick="openMockup('m5', this)">5. Đối soát tháng (Nhân viên)</button>
+        <button class="tab-btn" onclick="openMockup('m6', this)">6. Quản lý Tuyến/GPS (Admin)</button>
+      </div>
+
+      <!-- M1 -->
+      <div id="m1" class="tab-panel active">
+        <div class="card">
+          <h3>Màn hình 1: Đặt vé & Chọn ghế 29 chỗ (Khách hàng — Quy trình 3 bước)</h3>
+          <div class="phone-frame phone-real">
+            <div class="phone-status">
+              <span>09:41</span>
+              <span class="status-icons">
+                <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+                  <rect x="0" y="7.5" width="3" height="3.5" rx="1"/>
+                  <rect x="4.5" y="5.5" width="3" height="5.5" rx="1"/>
+                  <rect x="9" y="3" width="3" height="8" rx="1"/>
+                  <rect x="13.5" y="0.5" width="3" height="10.5" rx="1"/>
+                </svg>
+                <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M1.6 4.3a10 10 0 0 1 12.8 0"/>
+                  <path d="M4.1 6.9a6.6 6.6 0 0 1 7.8 0"/>
+                  <path d="M6.5 9.4a3 3 0 0 1 3 0"/>
+                  <circle cx="8" cy="11" r="0.8" fill="currentColor" stroke="none"/>
+                </svg>
+                <span class="battery" aria-hidden="true"></span>
+              </span>
+            </div>
+            <div class="phone-appbar">
+              <span class="appbar-back">←</span>
+              <span class="appbar-title">
+                <span class="appbar-brand">NGỌC THANH • ĐỒNG THÁP</span>
+                Chọn ghế
+              </span>
+              <span class="appbar-step">Bước 2/3</span>
+            </div>
+
+            <div class="step-bar">
+              <div class="step done">
+                <span class="step-dot">✓</span>
+                <span>Chuyến</span>
+              </div>
+              <span class="step-line done"></span>
+              <div class="step active">
+                <span class="step-dot">2</span>
+                <span>Chọn ghế</span>
+              </div>
+              <span class="step-line"></span>
+              <div class="step">
+                <span class="step-dot">3</span>
+                <span>Thanh toán</span>
+              </div>
+            </div>
+
+            <div class="phone-body">
+              <div class="trip-card">
+                <div class="trip-head">
+                  <div>
+                    <span class="route-code">TUYẾN 01</span>
+                    <span class="route-code route-code-soft">29 chỗ</span>
+                  </div>
+                  <span class="trip-change">Đổi chuyến</span>
+                </div>
+                <div class="trip-body">
+                  <div class="trip-route">Cao Lãnh <span class="route-arrow">→</span> Sa Đéc</div>
+                  <div class="trip-date">Thứ 2, 02/12/2026 • Xe 66B-012.34</div>
+                  <div class="timeline">
+                    <div class="tl-item">
+                      <span class="tl-dot"></span>
+                      <div class="tl-time">08:00 <span class="tl-tag">ĐÓN</span></div>
+                      <div class="tl-name">Trạm TC Mỹ Trà</div>
+                      <div class="tl-sub">Trạm trung chuyển • đón khách</div>
+                    </div>
+                    <div class="tl-item">
+                      <span class="tl-dot tl-dot-end"></span>
+                      <div class="tl-time">08:35 <span class="tl-tag tl-tag-end">TRẢ</span></div>
+                      <div class="tl-name">Dọc đường QL80 (Km 18)</div>
+                      <div class="tl-sub">Dự kiến • cách điểm đón 18 km</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="trip-foot">
+                  <span class="trip-chip">18 km</span>
+                  <span class="trip-chip">5.000đ/km</span>
+                  <span class="trip-price">90.000đ</span>
+                </div>
+              </div>
+
+              <div class="seat-card">
+                <div class="seat-head">
+                  <div class="mock-label">SƠ ĐỒ GHẾ</div>
+                  <div class="seat-count">Còn <strong>17</strong>/29 ghế trống</div>
+                </div>
+
+                <div class="bus-shell">
+                  <div class="bus-front">
+                    <div class="bus-driver">TÀI XẾ</div>
+                    <div class="bus-door">CỬA LÊN</div>
+                  </div>
+
+                  <div class="seat-row">
+                    <div class="seat seat-booked">A01</div>
+                    <div class="seat seat-booked">A02</div>
+                    <div class="seat-aisle"></div>
+                    <div class="seat seat-avail">A03</div>
+                    <div class="seat seat-booked">A04</div>
+                  </div>
+                  <div class="seat-row">
+                    <div class="seat seat-picked">B01</div>
+                    <div class="seat seat-avail">B02</div>
+                    <div class="seat-aisle"></div>
+                    <div class="seat seat-avail">B03</div>
+                    <div class="seat seat-booked">B04</div>
+                  </div>
+                  <div class="seat-row">
+                    <div class="seat seat-avail">C01</div>
+                    <div class="seat seat-booked">C02</div>
+                    <div class="seat-aisle"></div>
+                    <div class="seat seat-avail">C03</div>
+                    <div class="seat seat-avail">C04</div>
+                  </div>
+                  <div class="seat-row">
+                    <div class="seat seat-avail">D01</div>
+                    <div class="seat seat-avail">D02</div>
+                    <div class="seat-aisle"></div>
+                    <div class="seat seat-avail">D03</div>
+                    <div class="seat seat-booked">D04</div>
+                  </div>
+                  <div class="seat-row">
+                    <div class="seat seat-booked">E01</div>
+                    <div class="seat seat-avail">E02</div>
+                    <div class="seat-aisle"></div>
+                    <div class="seat seat-avail">E03</div>
+                    <div class="seat seat-booked">E04</div>
+                  </div>
+                  <div class="seat-row">
+                    <div class="seat seat-avail">F01</div>
+                    <div class="seat seat-booked">F02</div>
+                    <div class="seat-aisle"></div>
+                    <div class="seat seat-avail">F03</div>
+                    <div class="seat seat-avail">F04</div>
+                  </div>
+                  <div class="seat-row">
+                    <div class="seat seat-avail">G01</div>
+                    <div class="seat seat-avail">G02</div>
+                    <div class="seat-aisle"></div>
+                    <div class="seat seat-avail">G03</div>
+                    <div class="seat seat-booked">G04</div>
+                  </div>
+                  <div class="seat-row">
+                    <div class="seat seat-booked seat-rear">H01</div>
+                  </div>
+                </div>
+
+                <div class="seat-legend">
+                  <span><i class="lg lg-avail"></i>Trống</span>
+                  <span><i class="lg lg-picked"></i>Đang chọn</span>
+                  <span><i class="lg lg-booked"></i>Đã đặt</span>
+                </div>
+
+                <div class="seat-note">
+                  <strong>Lưu ý:</strong> ghế đã đặt không thể đổi sau khi thanh toán.
+                </div>
+              </div>
+            </div>
+
+            <div class="phone-cta">
+              <div class="cta-total">
+                <small>Tạm tính • 1 ghế B01</small>
+                <strong>90.000đ</strong>
+              </div>
+              <div class="cta-btn">Tiếp tục thanh toán</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M2 -->
+      <div id="m2" class="tab-panel">
+        <div class="card">
+          <h3>Màn hình 2: Vé điện tử, Mã QR & Mã Check-in (Khách hàng)</h3>
+          <div class="phone-frame phone-real">
+            <div class="phone-status">
+              <span>09:45</span>
+              <span class="status-icons">
+                <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+                  <rect x="0" y="7.5" width="3" height="3.5" rx="1"/>
+                  <rect x="4.5" y="5.5" width="3" height="5.5" rx="1"/>
+                  <rect x="9" y="3" width="3" height="8" rx="1"/>
+                  <rect x="13.5" y="0.5" width="3" height="10.5" rx="1"/>
+                </svg>
+                <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M1.6 4.3a10 10 0 0 1 12.8 0"/>
+                  <path d="M4.1 6.9a6.6 6.6 0 0 1 7.8 0"/>
+                  <path d="M6.5 9.4a3 3 0 0 1 3 0"/>
+                  <circle cx="8" cy="11" r="0.8" fill="currentColor" stroke="none"/>
+                </svg>
+                <span class="battery" aria-hidden="true"></span>
+              </span>
+            </div>
+            <div class="phone-appbar">
+              <span class="appbar-back">←</span>
+              <span class="appbar-title">
+                <span class="appbar-brand">NGỌC THANH • ĐỒNG THÁP</span>
+                Vé điện tử
+              </span>
+              <span class="appbar-pill appbar-pill-ok">Đã thanh toán</span>
+            </div>
+
+            <div class="phone-body">
+              <div class="eticket">
+                <div class="eticket-head">
+                  <div class="eticket-brand">NGỌC THANH<small>E-TICKET • ĐỒNG THÁP</small></div>
+                  <div class="eticket-code">NT202601</div>
+                </div>
+
+                <div class="eticket-route">
+                  <div>
+                    <div class="eticket-time">08:00</div>
+                    <div class="eticket-station">Trạm TC Mỹ Trà</div>
+                  </div>
+                  <div class="eticket-arrow">→<small>18 km</small></div>
+                  <div class="right">
+                    <div class="eticket-time">08:35</div>
+                    <div class="eticket-station">QL80 (Km 18)</div>
+                  </div>
+                </div>
+
+                <div class="eticket-meta">
+                  <div><span>Ngày</span><strong>02/12/2026</strong></div>
+                  <div><span>Ghế</span><strong>B01</strong></div>
+                  <div><span>Giá vé</span><strong>90.000đ</strong></div>
+                </div>
+
+                <div class="eticket-perf"></div>
+
+                <div class="eticket-qr">
+                  <div class="qr-box">
+                    <svg viewBox="0 0 21 21" shape-rendering="crispEdges" aria-label="Mã QR vé"><rect width="21" height="21" fill="#ffffff"/><path d="M0 0h7v1h-7zM8 0h4v1h-4zM14 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h3v1h-3zM12 1h1v1h-1zM14 1h1v1h-1zM20 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h3v1h-3zM14 2h1v1h-1zM16 2h3v1h-3zM20 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM14 3h1v1h-1zM16 3h3v1h-3zM20 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM11 4h2v1h-2zM14 4h1v1h-1zM16 4h3v1h-3zM20 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM20 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h7v1h-7zM8 7h1v1h-1zM11 7h1v1h-1zM2 8h1v1h-1zM5 8h3v1h-3zM12 8h1v1h-1zM14 8h2v1h-2zM19 8h2v1h-2zM1 9h2v1h-2zM4 9h2v1h-2zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h3v1h-3zM15 9h1v1h-1zM18 9h1v1h-1zM0 10h4v1h-4zM6 10h2v1h-2zM15 10h2v1h-2zM18 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM13 11h1v1h-1zM17 11h1v1h-1zM19 11h2v1h-2zM2 12h1v1h-1zM4 12h3v1h-3zM9 12h4v1h-4zM15 12h1v1h-1zM18 12h1v1h-1zM20 12h1v1h-1zM10 13h2v1h-2zM13 13h2v1h-2zM16 13h1v1h-1zM18 13h3v1h-3zM0 14h7v1h-7zM11 14h1v1h-1zM13 14h1v1h-1zM20 14h1v1h-1zM0 15h1v1h-1zM6 15h1v1h-1zM8 15h1v1h-1zM10 15h2v1h-2zM14 15h1v1h-1zM18 15h2v1h-2zM0 16h1v1h-1zM2 16h3v1h-3zM6 16h1v1h-1zM10 16h1v1h-1zM12 16h5v1h-5zM18 16h1v1h-1zM0 17h1v1h-1zM2 17h3v1h-3zM6 17h1v1h-1zM10 17h1v1h-1zM12 17h4v1h-4zM18 17h2v1h-2zM0 18h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM9 18h1v1h-1zM16 18h3v1h-3zM20 18h1v1h-1zM0 19h1v1h-1zM6 19h1v1h-1zM9 19h3v1h-3zM15 19h1v1h-1zM19 19h2v1h-2zM0 20h7v1h-7zM8 20h1v1h-1zM10 20h4v1h-4zM18 20h3v1h-3z" fill="#0f172a"/></svg>
+                  </div>
+                  <div class="checkin-code">CHK-849201</div>
+                  <div class="qr-hint">Đưa mã QR hoặc mã số cho lơ xe khi lên xe / đón dọc đường</div>
+                </div>
+
+                <div class="eticket-foot">
+                  <div><span>Biển số xe</span><strong>66B-012.34 • 29 chỗ</strong></div>
+                  <div class="right"><span>Nơi đậu xe</span><strong>Bãi 02 — Cổng A</strong></div>
+                </div>
+              </div>
+
+              <div class="notice-strip">
+                <span>✓</span>
+                <div>
+                  <strong>Đã gửi SMS xác nhận</strong>
+                  Mã vé đã gửi tới 0912 345 678. Vui lòng có mặt trước giờ khởi hành 15 phút.
+                </div>
+              </div>
+            </div>
+
+            <div class="app-tabs">
+              <div class="app-tab">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 10 3l7 5.5V16a1 1 0 0 1-1 1h-4v-4.5H8V17H4a1 1 0 0 1-1-1V8.5Z"/></svg>
+                Trang chủ
+              </div>
+              <div class="app-tab active">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h11A1.5 1.5 0 0 1 17 7.5v1a1.5 1.5 0 0 0 0 3v1A1.5 1.5 0 0 1 15.5 14h-11A1.5 1.5 0 0 1 3 12.5v-1a1.5 1.5 0 0 0 0-3v-1Z"/><path d="M8.5 6.5v7" stroke-dasharray="1.6 2"/></svg>
+                Vé của tôi
+              </div>
+              <div class="app-tab">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2a4.2 4.2 0 0 0-4.2 4.2v2.8L4.3 13.4h11.4l-1.5-3.2V7.4A4.2 4.2 0 0 0 10 3.2Z"/><path d="M8 15.5a2 2 0 0 0 4 0"/></svg>
+                Thông báo
+              </div>
+              <div class="app-tab">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3"/><path d="M4.5 16.5c0-2.6 2.4-4 5.5-4s5.5 1.4 5.5 4"/></svg>
+                Tài khoản
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M3 -->
+      <div id="m3" class="tab-panel">
+        <div class="card">
+          <h3>Màn hình 3: Hủy vé & Hoàn tiền trước 2 tiếng (Khách hàng)</h3>
+          <div class="phone-frame phone-real">
+            <div class="phone-status">
+              <span>05:30</span>
+              <span class="status-icons">
+                <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+                  <rect x="0" y="7.5" width="3" height="3.5" rx="1"/>
+                  <rect x="4.5" y="5.5" width="3" height="5.5" rx="1"/>
+                  <rect x="9" y="3" width="3" height="8" rx="1"/>
+                  <rect x="13.5" y="0.5" width="3" height="10.5" rx="1"/>
+                </svg>
+                <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M1.6 4.3a10 10 0 0 1 12.8 0"/>
+                  <path d="M4.1 6.9a6.6 6.6 0 0 1 7.8 0"/>
+                  <path d="M6.5 9.4a3 3 0 0 1 3 0"/>
+                  <circle cx="8" cy="11" r="0.8" fill="currentColor" stroke="none"/>
+                </svg>
+                <span class="battery" aria-hidden="true"></span>
+              </span>
+            </div>
+            <div class="phone-appbar">
+              <span class="appbar-back">←</span>
+              <span class="appbar-title">
+                <span class="appbar-brand">NGỌC THANH • ĐỒNG THÁP</span>
+                Vé của tôi
+              </span>
+              <span class="appbar-pill">2 vé sắp đi</span>
+            </div>
+
+            <div class="phone-body">
+              <div class="seg-tabs">
+                <div class="seg-tab active">Sắp đi (2)</div>
+                <div class="seg-tab">Đã đi (4)</div>
+                <div class="seg-tab">Đã hủy (1)</div>
+              </div>
+
+              <div class="ticket-item">
+                <div class="ti-head">
+                  <span class="ti-code">#NT202601 • Ghế B01</span>
+                  <span class="pill pill-ok">Có thể hủy</span>
+                </div>
+                <div class="ti-route">Tuyến 01 • Cao Lãnh → Sa Đéc</div>
+                <div class="ti-meta">
+                  <span>02/12/2026 • 08:00</span>
+                  <span>Đã thanh toán <b>90.000đ</b></span>
+                </div>
+
+                <div class="countdown">
+                  <p>Chỉ còn <strong>2 giờ 30 phút</strong> để hủy miễn phí</p>
+                  <div class="count-bar"><span style="width:55%;"></span></div>
+                </div>
+
+                <div class="refund-row">
+                  <span>Hoàn tiền dự kiến (100%)</span>
+                  <strong>90.000đ</strong>
+                </div>
+
+                <button class="btn-danger">Hủy vé & nhận hoàn tiền</button>
+                <div class="ti-policy">Hủy trước giờ khởi hành ≥ 2 tiếng: hoàn 100%. Sau mốc này vé không được hoàn tiền.</div>
+              </div>
+
+              <div class="ticket-item muted">
+                <div class="ti-head">
+                  <span class="ti-code">#NT202588 • Ghế A05</span>
+                  <span class="pill pill-blue">Đã check-in</span>
+                </div>
+                <div class="ti-route">Tuyến 04 • Cao Lãnh → Hồng Ngự</div>
+                <div class="ti-meta">
+                  <span>02/12/2026 • 06:15</span>
+                  <span>Đã lên xe lúc <b>05:15</b></span>
+                </div>
+                <div class="btn-disabled">Không thể hủy — khách đã check-in</div>
+              </div>
+            </div>
+
+            <div class="app-tabs">
+              <div class="app-tab">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 10 3l7 5.5V16a1 1 0 0 1-1 1h-4v-4.5H8V17H4a1 1 0 0 1-1-1V8.5Z"/></svg>
+                Trang chủ
+              </div>
+              <div class="app-tab active">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h11A1.5 1.5 0 0 1 17 7.5v1a1.5 1.5 0 0 0 0 3v1A1.5 1.5 0 0 1 15.5 14h-11A1.5 1.5 0 0 1 3 12.5v-1a1.5 1.5 0 0 0 0-3v-1Z"/><path d="M8.5 6.5v7" stroke-dasharray="1.6 2"/></svg>
+                Vé của tôi
+              </div>
+              <div class="app-tab">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2a4.2 4.2 0 0 0-4.2 4.2v2.8L4.3 13.4h11.4l-1.5-3.2V7.4A4.2 4.2 0 0 0 10 3.2Z"/><path d="M8 15.5a2 2 0 0 0 4 0"/></svg>
+                Thông báo
+              </div>
+              <div class="app-tab">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3"/><path d="M4.5 16.5c0-2.6 2.4-4 5.5-4s5.5 1.4 5.5 4"/></svg>
+                Tài khoản
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M4 -->
+      <div id="m4" class="tab-panel">
+        <div class="card">
+          <h3>Màn hình 4: Soát vé & Xác nhận Check-in (Lơ xe)</h3>
+          <div class="phone-frame phone-real">
+            <div class="phone-status">
+              <span>08:05</span>
+              <span class="status-icons">
+                <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-hidden="true">
+                  <rect x="0" y="7.5" width="3" height="3.5" rx="1"/>
+                  <rect x="4.5" y="5.5" width="3" height="5.5" rx="1"/>
+                  <rect x="9" y="3" width="3" height="8" rx="1"/>
+                  <rect x="13.5" y="0.5" width="3" height="10.5" rx="1"/>
+                </svg>
+                <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M1.6 4.3a10 10 0 0 1 12.8 0"/>
+                  <path d="M4.1 6.9a6.6 6.6 0 0 1 7.8 0"/>
+                  <path d="M6.5 9.4a3 3 0 0 1 3 0"/>
+                  <circle cx="8" cy="11" r="0.8" fill="currentColor" stroke="none"/>
+                </svg>
+                <span class="battery" aria-hidden="true"></span>
+              </span>
+            </div>
+            <div class="phone-appbar dark">
+              <span class="appbar-back">←</span>
+              <span class="appbar-title">
+                <span class="appbar-brand">LƠ XE • NGỌC THANH</span>
+                Soát vé
+              </span>
+              <span class="appbar-pill">Tuyến 01</span>
+            </div>
+
+            <div class="phone-body">
+              <div class="scan-card">
+                <div class="scan-top">
+                  <span class="live"><i class="live-dot"></i> Đang quét</span>
+                  <span>66B-012.34 • 29 chỗ</span>
+                </div>
+                <div class="scan-view">
+                  <span class="scan-corner tl"></span>
+                  <span class="scan-corner tr"></span>
+                  <span class="scan-corner bl"></span>
+                  <span class="scan-corner br"></span>
+                  <span class="scan-line"></span>
+                  <span class="scan-hint">Đưa mã QR vào khung hình</span>
+                </div>
+                <div class="scan-result">
+                  <div>
+                    <strong>CHK-849201</strong>
+                    <small>Ghế B01 • Đã check-in lúc 08:05</small>
+                  </div>
+                  <span class="pill pill-ok">Hợp lệ</span>
+                </div>
+              </div>
+
+              <div class="manual-row">
+                <input class="mock-input" value="Nhập mã check-in: CHK-849215" readonly />
+                <button class="btn-sm">Xác nhận</button>
+              </div>
+
+              <div class="pax-card">
+                <div class="pax-head">Khách trên chuyến <span>12/29 đã lên</span></div>
+                <div class="pax-row">
+                  <div class="pax-seat">B01</div>
+                  <div class="pax-info">
+                    <strong>CHK-849201</strong>
+                    <small>Đón: QL80 (Km 18)</small>
+                  </div>
+                  <span class="pill pill-ok">Đã lên</span>
+                </div>
+                <div class="pax-row">
+                  <div class="pax-seat">A03</div>
+                  <div class="pax-info">
+                    <strong>CHK-849215</strong>
+                    <small>Đón: Trạm TC Mỹ Trà</small>
+                  </div>
+                  <span class="pill pill-warn">Chờ lên</span>
+                </div>
+                <div class="pax-row">
+                  <div class="pax-seat">B03</div>
+                  <div class="pax-info">
+                    <strong>CHK-849230</strong>
+                    <small>Đón: QL80 (Km 12)</small>
+                  </div>
+                  <span class="pill pill-warn">Chờ lên</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="app-tabs">
+              <div class="app-tab active">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M13 3h2a2 2 0 0 1 2 2v2M17 13v2a2 2 0 0 1-2 2h-2M7 17H5a2 2 0 0 1-2-2v-2"/><path d="M3.5 10h13"/></svg>
+                Soát vé
+              </div>
+              <div class="app-tab">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h11M6 10h11M6 15h11"/><circle cx="3" cy="5" r="0.9" fill="currentColor" stroke="none"/><circle cx="3" cy="10" r="0.9" fill="currentColor" stroke="none"/><circle cx="3" cy="15" r="0.9" fill="currentColor" stroke="none"/></svg>
+                Danh sách
+              </div>
+              <div class="app-tab">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v8a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 13.5v-8Z"/><path d="M4 9h12M7 15v2M13 15v2"/><circle cx="7" cy="12" r="0.9" fill="currentColor" stroke="none"/><circle cx="13" cy="12" r="0.9" fill="currentColor" stroke="none"/></svg>
+                Chuyến
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M5 -->
+      <div id="m5" class="tab-panel">
+        <div class="card">
+          <h3>Màn hình 5: Đối soát doanh thu tháng & Xuất báo cáo (Nhân viên — DTHU Kit)</h3>
+          <div class="web-frame">
+            <div class="browser-bar">
+              <div class="browser-dots"><i></i><i></i><i></i></div>
+              <div class="browser-url">portal.ngocthanh.vn/doi-soat-doanh-thu</div>
+              <div style="font-size:8.5px;color:#94a3b8;white-space:nowrap;">Đăng nhập 08:12</div>
+            </div>
+
+            <div class="portal-top">
+              <div class="portal-brand">
+                <span class="portal-logo">NT</span>
+                <div>
+                  NGỌC THANH PORTAL
+                  <small>NHÂN VIÊN ĐỐI SOÁT • ĐỒNG THÁP</small>
+                </div>
+              </div>
+              <div class="portal-user">
+                <span>Nguyễn Thị Hồng<br/>Nhân viên đối soát</span>
+                <span class="portal-avatar">NH</span>
+              </div>
+            </div>
+
+            <div class="portal-layout">
+              <aside class="portal-side">
+                <div class="portal-side-label">Tác vụ</div>
+                <div class="portal-nav">Tổng quan</div>
+                <div class="portal-nav active">Đối soát doanh thu</div>
+                <div class="portal-nav">Báo cáo & xuất file</div>
+                <div class="portal-nav">Quản lý tuyến</div>
+                <div class="portal-nav">Cấu hình & phân quyền</div>
+              </aside>
+
+              <div class="portal-main">
+                <div class="page-head">
+                  <div>
+                    <h4>Đối soát doanh thu tháng</h4>
+                    <p>Chu kỳ tháng 12/2026 • 10 tuyến • 2 chuyến/ngày/tuyến</p>
+                  </div>
+                  <span class="pill pill-warn">Chờ duyệt đối soát</span>
+                </div>
+
+                <div class="portal-kpis">
+                  <div class="p-kpi">
+                    <span>Tổng vé đã bán</span>
+                    <strong>4.280 vé</strong>
+                    <small><b>+12,4%</b> so với tháng 11</small>
+                  </div>
+                  <div class="p-kpi">
+                    <span>Doanh thu tháng</span>
+                    <strong>268.400.000đ</strong>
+                    <small>Đã trừ hoàn vé 3.150.000đ</small>
+                  </div>
+                  <div class="p-kpi">
+                    <span>Vé hủy ≥ 2h</span>
+                    <strong>78 vé</strong>
+                    <small>Hoàn 100% cho khách hàng</small>
+                  </div>
+                </div>
+
+                <div class="filter-bar">
+                  <span class="filter-chip active">Tất cả tuyến (10)</span>
+                  <span class="filter-chip">Tháng 12/2026</span>
+                  <span class="filter-chip">Đã thanh toán</span>
+                  <span class="spacer"></span>
+                  <button class="p-btn">Xuất Excel</button>
+                  <button class="p-btn">Xuất PDF</button>
+                </div>
+
+                <div class="table-card">
+                  <table class="portal-table">
+                    <thead>
+                      <tr>
+                        <th>Tuyến xe buýt</th>
+                        <th class="num">Vé bán</th>
+                        <th class="num">Vé hủy</th>
+                        <th class="num">Doanh thu</th>
+                        <th>Đối soát</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><span class="strong">Tuyến 01</span> Cao Lãnh – Sa Đéc</td>
+                        <td class="num">620</td>
+                        <td class="num">14</td>
+                        <td class="num strong">38.500.000đ</td>
+                        <td><span class="pill pill-ok">Khớp giao dịch</span></td>
+                      </tr>
+                      <tr>
+                        <td><span class="strong">Tuyến 02</span> Cao Lãnh – Hồng Ngự</td>
+                        <td class="num">510</td>
+                        <td class="num">9</td>
+                        <td class="num strong">42.100.000đ</td>
+                        <td><span class="pill pill-blue">Sẵn sàng duyệt</span></td>
+                      </tr>
+                      <tr>
+                        <td><span class="strong">Tuyến 03</span> Cao Lãnh – Tháp Mười</td>
+                        <td class="num">470</td>
+                        <td class="num">6</td>
+                        <td class="num strong">31.200.000đ</td>
+                        <td><span class="pill pill-warn">Chờ đối soát</span></td>
+                      </tr>
+                      <tr>
+                        <td><span class="strong">Tuyến 04</span> Cao Lãnh – Lai Vung</td>
+                        <td class="num">480</td>
+                        <td class="num">8</td>
+                        <td class="num strong">33.800.000đ</td>
+                        <td><span class="pill pill-err">Lệch 120.000đ</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="table-foot">
+                    <small>Hiển thị 4/10 tuyến • Số liệu cập nhật 01/12/2026 08:15</small>
+                    <div class="btn-row">
+                      <button class="p-btn p-btn-primary">Duyệt đối soát tháng</button>
+                      <button class="p-btn">Báo cáo cơ quan QLNN</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M6 -->
+      <div id="m6" class="tab-panel">
+        <div class="card">
+          <h3>Màn hình 6: Quản trị Tuyến, Lịch chạy, Trạm & GPS (Admin — DTHU Kit)</h3>
+          <div class="web-frame">
+            <div class="browser-bar">
+              <div class="browser-dots"><i></i><i></i><i></i></div>
+              <div class="browser-url">admin.ngocthanh.vn/tuyen-lich-chay</div>
+              <div style="font-size:8.5px;color:#94a3b8;white-space:nowrap;">Admin 08:20</div>
+            </div>
+
+            <div class="portal-top">
+              <div class="portal-brand">
+                <span class="portal-logo">NT</span>
+                <div>
+                  NGỌC THANH ADMIN
+                  <small>VẬN HÀNH ĐỒNG THÁP</small>
+                </div>
+              </div>
+              <div class="portal-user">
+                <span>Trần Văn Minh<br/>Quản trị viên</span>
+                <span class="portal-avatar">TM</span>
+              </div>
+            </div>
+
+            <div class="portal-layout">
+              <aside class="portal-side">
+                <div class="portal-side-label">Vận hành</div>
+                <div class="portal-nav">Tổng quan</div>
+                <div class="portal-nav active">Tuyến & lịch chạy</div>
+                <div class="portal-nav">Trạm & điểm dừng</div>
+                <div class="portal-nav">Đội xe & tài xế</div>
+                <div class="portal-nav">Phân quyền</div>
+              </aside>
+
+              <div class="portal-main">
+                <div class="page-head">
+                  <div>
+                    <h4>Quản trị tuyến, lịch chạy & GPS</h4>
+                    <p>10 tuyến • 2 trạm chính • 10 trạm trung chuyển • 10 xe 29 chỗ</p>
+                  </div>
+                  <span class="pill pill-blue">GPS trực tiếp</span>
+                </div>
+
+                <div class="portal-split">
+                  <div>
+                    <div class="panel">
+                      <div class="panel-title">Danh sách tuyến <span>10 tuyến</span></div>
+                      <div class="route-list">
+                        <div class="route-item active">
+                          <span class="route-badge">01</span>
+                          <div class="route-name">
+                            <strong>Cao Lãnh ↔ Sa Đéc</strong>
+                            <small>2 chuyến/ngày • 5.000đ/km</small>
+                          </div>
+                          <div class="route-meta">29 chỗ<br/>Bãi 02</div>
+                        </div>
+                        <div class="route-item">
+                          <span class="route-badge">02</span>
+                          <div class="route-name">
+                            <strong>Cao Lãnh ↔ Hồng Ngự</strong>
+                            <small>2 chuyến/ngày • 5.000đ/km</small>
+                          </div>
+                          <div class="route-meta">29 chỗ<br/>Bãi 01</div>
+                        </div>
+                        <div class="route-item">
+                          <span class="route-badge">03</span>
+                          <div class="route-name">
+                            <strong>Cao Lãnh ↔ Tháp Mười</strong>
+                            <small>2 chuyến/ngày • 5.000đ/km</small>
+                          </div>
+                          <div class="route-meta">29 chỗ<br/>Bãi 03</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="panel">
+                      <div class="panel-title">Cấu hình tuyến 01 <span>Đang khai thác</span></div>
+                      <div class="p-field"><span>Tần suất</span>2 chuyến/ngày • 08:00 và 14:00</div>
+                      <div class="p-field"><span>Đơn giá</span>5.000đ/km • quãng đường mẫu 18 km</div>
+                      <div class="p-field"><span>Xe</span>66B-012.34 • 29 chỗ • Bãi 02</div>
+                      <div class="p-field"><span>Trạm TC</span>Mỹ Trà • không bán vé, chỉ đón khách</div>
+                      <button class="p-btn p-btn-primary" style="width:100%;margin-top:4px;">Lưu cấu hình tuyến</button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="panel">
+                      <div class="panel-title">Bản đồ GPS trực tiếp <span>10/10 xe online</span></div>
+                      <div class="map-panel">
+                        <span class="river"></span>
+                        <svg class="map-svg" viewBox="0 0 400 168" preserveAspectRatio="none" aria-hidden="true">
+                          <path d="M -10 150 C 60 132, 92 92, 150 96 S 248 56, 300 60 S 362 30, 410 22"
+                                fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="7 6"
+                                stroke-linecap="round" opacity="0.6"/>
+                        </svg>
+                        <span class="map-station" style="left:8%;top:78%;"></span>
+                        <span class="map-station" style="left:33%;top:64%;"></span>
+                        <span class="map-station" style="left:63%;top:42%;"></span>
+                        <span class="map-station" style="left:92%;top:22%;"></span>
+                        <span class="map-pin" style="left:18%;top:71%;">
+                          <span class="pin-pulse"></span>
+                          <span class="pin-dot">01</span>
+                        </span>
+                        <span class="map-pin" style="left:48%;top:53%;">
+                          <span class="pin-pulse"></span>
+                          <span class="pin-dot">02</span>
+                        </span>
+                        <span class="map-pin" style="left:78%;top:31%;">
+                          <span class="pin-pulse"></span>
+                          <span class="pin-dot">03</span>
+                        </span>
+                        <div class="map-legend">
+                          <span><i></i>Xe đang chạy</span>
+                          <span><i class="station"></i>Trạm dừng</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="panel">
+                      <div class="panel-title">Trạm & tích hợp <span>12 trạm</span></div>
+                      <div class="int-list">
+                        <div class="int-row"><strong>Trạm chính Cao Lãnh</strong><span class="pill pill-ok">Bán vé</span></div>
+                        <div class="int-row"><strong>Trạm TC Mỹ Trà</strong><span class="pill pill-warn">Không bán vé</span></div>
+                        <div class="int-row"><strong>GPS 10 xe</strong><span style="color:#15803d;font-weight:700;"><i class="live-dot"></i>10/10 online</span></div>
+                        <div class="int-row"><strong>SMS Brandname</strong><span style="color:#15803d;font-weight:700;"><i class="live-dot"></i>Hoạt động</span></div>
+                        <div class="int-row"><strong>Cổng thanh toán</strong><span style="color:#15803d;font-weight:700;"><i class="live-dot"></i>Hoạt động</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 12: GAPS & CONFLICTS -->
+    <section id="gaps">
+      <div class="section-header">
+        <h2>12. Điểm chưa rõ, mâu thuẫn & Rủi ro cần xử lý</h2>
+        <span class="section-tag">5 Vấn đề trọng yếu</span>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:12%;">Mã</th>
+              <th style="width:28%;">Vấn đề</th>
+              <th style="width:60%;">Tác động tới thiết kế Database & Logic</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pill-warn">Rủi ro 1</span></td>
+              <td>Đón dọc đường vs. Ghế cố định</td>
+              <td>Nếu khách lên/xuống dọc đường trên nhiều chặng ngắn khác nhau của cùng 1 chuyến, cần chốt vé đặt ghế theo cả chuyến hay theo từng đoạn (segment) để tối ưu ghế trống.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-warn">Rủi ro 2</span></td>
+              <td>Tính km khi đón/trả dọc đường</td>
+              <td>Cần xác định cách tính <code>DistanceKm</code> (5.000đ/km) khi khách lên/xuống ngoài 12 trạm cố định (làm tròn theo mốc km gần nhất hay tính theo tọa độ tuyến).</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-err">Mâu thuẫn 3</span></td>
+              <td>Thanh toán tiền mặt vs. Không bán vé tại trạm TC</td>
+              <td>Trạm trung chuyển không bán vé và lơ xe chỉ kiểm tra vé — cần chốt khách chọn thanh toán "tiền mặt" thì nộp tiền ở đâu (trạm chính hay lơ xe thu hộ) và thời hạn giữ ghế bao lâu.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-warn">Rủi ro 4</span></td>
+              <td>Mốc "trước 2 tiếng" hủy vé</td>
+              <td>Cần chốt mốc 2 tiếng tính trước giờ xe xuất bến tại trạm đầu tuyến hay trước giờ xe dự kiến đến điểm đón của khách, và quy trình hoàn tiền mặt vs. hoàn điện tử.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-blue">Cần chốt 5</span></td>
+              <td>2 chuyến/ngày/tuyến × 10 tuyến</td>
+              <td>Cần xác nhận 2 chuyến/ngày là 1 lượt đi + 1 lượt về (tổng 20 lượt/ngày cho 10 xe) hay mỗi chiều 2 chuyến.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 13: CLARIFICATION QUESTIONS -->
+    <section id="questions">
+      <div class="section-header">
+        <h2>13. Danh sách 14 câu hỏi làm rõ với khách hàng NGỌC THANH</h2>
+        <span class="section-tag">Client Sign-off Checklist</span>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="filterQ('all', this)">Tất cả (14)</button>
+        <button class="tab-btn" onclick="filterQ('booking', this)">Bán vé & Giá</button>
+        <button class="tab-btn" onclick="filterQ('ops', this)">Vận hành & Soát vé</button>
+        <button class="tab-btn" onclick="filterQ('finance', this)">Thanh toán & Báo cáo</button>
+        <button class="tab-btn" onclick="filterQ('tech', this)">Tích hợp & Timeline</button>
+      </div>
+
+      <div class="card">
+        <table id="qTable">
+          <thead>
+            <tr>
+              <th style="width:9%;">Mã</th>
+              <th style="width:16%;">Nhóm</th>
+              <th style="width:57%;">Nội dung câu hỏi</th>
+              <th style="width:18%;">Ưu tiên</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="booking">
+              <td><strong>Q-01</strong></td>
+              <td>Bán vé & Giá</td>
+              <td>Ngoài đặt qua tài khoản khách hàng, hệ thống có bán vé tại <strong>2 trạm chính</strong> không? Nếu có, nhân viên trạm dùng màn hình riêng hay đặt hộ?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="booking">
+              <td><strong>Q-02</strong></td>
+              <td>Bán vé & Giá</td>
+              <td>Giá <strong>5.000đ/km</strong> tính theo bảng khoảng cách cấu hình sẵn hay theo tọa độ điểm đón/trả dọc đường?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="booking">
+              <td><strong>Q-03</strong></td>
+              <td>Bán vé & Giá</td>
+              <td>Khách đón dọc đường có bắt buộc chọn số ghế trên xe 29 chỗ không? Một ghế có thể bán cho 2 khách đi 2 chặng không trùng nhau trên cùng chuyến không?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="booking">
+              <td><strong>Q-04</strong></td>
+              <td>Bán vé & Giá</td>
+              <td>Mốc <strong>trước 2 tiếng</strong> hủy & hoàn vé tính theo giờ xe xuất bến hay giờ xe đến điểm đón khách?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="ops">
+              <td><strong>Q-05</strong></td>
+              <td>Vận hành & Soát vé</td>
+              <td>Mỗi tuyến <strong>2 chuyến/ngày</strong> là 1 chiều đi + 1 chiều về, hay mỗi chiều 2 chuyến?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="ops">
+              <td><strong>Q-06</strong></td>
+              <td>Vận hành & Soát vé</td>
+              <td>Khách đón dọc đường bắt buộc đặt vé trước trên hệ thống để có <strong>mã check-in</strong>, hay lơ xe có thể tạo vé/mã check-in tại chỗ?</td>
+              <td><span class="pill pill-warn">Quan trọng</span></td>
+            </tr>
+            <tr data-cat="ops">
+              <td><strong>Q-07</strong></td>
+              <td>Vận hành & Soát vé</td>
+              <td>Phân tách thao tác giữa <strong>Tài xế</strong> và <strong>Lơ xe</strong> trên hệ thống (Tài xế xem lịch & GPS, Lơ xe soát vé/check-in)?</td>
+              <td><span class="pill pill-warn">Quan trọng</span></td>
+            </tr>
+            <tr data-cat="ops">
+              <td><strong>Q-08</strong></td>
+              <td>Vận hành & Soát vé</td>
+              <td>Thông tin <strong>"nơi đậu xe"</strong> trên vé là ô/bãi đỗ cố định theo trạm hay cập nhật theo từng chuyến?</td>
+              <td><span class="pill pill-blue">Nên làm rõ</span></td>
+            </tr>
+            <tr data-cat="finance">
+              <td><strong>Q-09</strong></td>
+              <td>Thanh toán & Báo cáo</td>
+              <td>Với thanh toán <strong>tiền mặt</strong>, khách nộp ở đâu (2 trạm chính hay nộp cho lơ xe)? Khi hủy vé trước 2h thì hoàn tiền qua kênh nào?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="finance">
+              <td><strong>Q-10</strong></td>
+              <td>Thanh toán & Báo cáo</td>
+              <td>Báo cáo gửi <strong>cơ quan quản lý nhà nước</strong> cần theo mẫu biểu nào và định dạng xuất (Excel/PDF)?</td>
+              <td><span class="pill pill-warn">Quan trọng</span></td>
+            </tr>
+            <tr data-cat="finance">
+              <td><strong>Q-11</strong></td>
+              <td>Thanh toán & Báo cáo</td>
+              <td>Báo cáo đối soát tháng có cần tách doanh thu theo phương thức thanh toán (tiền mặt / chuyển khoản / cổng TT) và tiền hoàn hủy không?</td>
+              <td><span class="pill pill-blue">Nên làm rõ</span></td>
+            </tr>
+            <tr data-cat="tech">
+              <td><strong>Q-12</strong></td>
+              <td>Tích hợp & Timeline</td>
+              <td>Nhà xe đã có sẵn nhà cung cấp <strong>cổng thanh toán điện tử</strong>, <strong>SMS Brandname</strong> và <strong>thiết bị GPS</strong> nào chưa?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="tech">
+              <td><strong>Q-13</strong></td>
+              <td>Tích hợp & Timeline</td>
+              <td>Khách hàng triển khai giao diện khách hàng trên <strong>Web responsive</strong> trước hay kèm <strong>Mobile App</strong>?</td>
+              <td><span class="pill pill-warn">Quan trọng</span></td>
+            </tr>
+            <tr data-cat="tech">
+              <td><strong>Q-14</strong></td>
+              <td>Tích hợp & Timeline</td>
+              <td>Thời gian bàn giao mục tiêu (Timeline / Go-live) mong muốn của nhà xe NGỌC THANH là bao lâu?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    document.querySelectorAll('.nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.nav-link').forEach((l) => l.classList.remove('active'));
+        link.classList.add('active');
+        if (window.innerWidth <= 960) {
+          document.getElementById('sidebar').classList.remove('open');
+        }
+      });
+    });
+
+    function openMockup(id, btn) {
+      document.querySelectorAll('#mockups .tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('#mockups .tab-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+
+    function filterQ(cat, btn) {
+      document.querySelectorAll('#questions .tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#qTable tbody tr').forEach((row) => {
+        row.style.display = (cat === 'all' || row.getAttribute('data-cat') === cat) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

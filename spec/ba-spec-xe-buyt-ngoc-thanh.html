@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BA Specification - Hệ thống Quản lý & Bán vé Xe buýt NGỌC THANH</title>
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-sidebar: #132238;
+      --bg-sidebar-hover: #1e3556;
+      --bg-sidebar-active: #0ea5e9;
+      --text-sidebar: #cbd5e1;
+      --text-sidebar-active: #ffffff;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-light: #e0f2fe;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: var(--bg-sidebar);
+      color: var(--text-sidebar);
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      overflow-y: auto;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-brand {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #38bdf8;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .sidebar-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .nav-group {
+      padding: 12px 10px;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      padding: 6px 12px;
+      font-weight: 700;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 7px;
+      color: var(--text-sidebar);
+      text-decoration: none;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-sidebar-hover);
+      color: #fff;
+    }
+
+    .nav-link.active {
+      background: var(--bg-sidebar-active);
+      color: var(--text-sidebar-active);
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+    }
+
+    /* Main Content */
+    .main {
+      margin-left: 280px;
+      flex: 1;
+      padding: 28px 36px 64px;
+      max-width: 1280px;
+    }
+
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--bg-sidebar);
+      color: #fff;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-btn {
+      background: var(--bg-sidebar-hover);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    section {
+      margin-bottom: 36px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .section-header h2 {
+      font-size: 21px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .section-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .pill-ok { background: var(--success-bg); color: var(--success); }
+    .pill-warn { background: var(--warning-bg); color: var(--warning); }
+    .pill-err { background: var(--danger-bg); color: var(--danger); }
+    .pill-info { background: var(--primary-light); color: var(--primary); }
+
+    ul.clean-list {
+      padding-left: 18px;
+    }
+
+    ul.clean-list li {
+      margin-bottom: 6px;
+    }
+
+    .callout-warn {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+
+    /* Filter tabs for Q&A */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* UI Mockup Tabs & Wireframe Frames */
+    .mockup-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .mockup-tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mockup-tab.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .mockup-panel {
+      display: none;
+    }
+
+    .mockup-panel.active {
+      display: block;
+    }
+
+    .phone-frame {
+      width: 360px;
+      max-width: 100%;
+      border: 6px solid #1e293b;
+      border-radius: 28px;
+      background: #f8fafc;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      margin: 0 auto;
+    }
+
+    .phone-status {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 11px;
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .phone-appbar {
+      background: #0284c7;
+      color: #fff;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .phone-body {
+      padding: 12px;
+      font-size: 12.5px;
+    }
+
+    .mock-box {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .mock-label {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .mock-input {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 12px;
+      background: #f8fafc;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .seat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .seat {
+      padding: 6px 4px;
+      text-align: center;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+    }
+
+    .seat-avail { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
+    .seat-booked { background: #f1f5f9; color: #94a3b8; text-decoration: line-through; }
+    .seat-picked { background: #0284c7; color: #fff; border-color: #0284c7; }
+
+    .mock-btn {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 7px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    .mock-btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      margin-top: 6px;
+    }
+
+    .web-frame {
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    .web-topbar {
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .web-content {
+      padding: 16px;
+      font-size: 13px;
+    }
+
+    .qr-placeholder {
+      width: 110px;
+      height: 110px;
+      margin: 8px auto;
+      border: 2px dashed #0284c7;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0284c7;
+      background: #f0f9ff;
+    }
+
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .mobile-topbar { display: flex; }
+      .sidebar {
+        transform: translateX(-100%);
+        top: 48px;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main {
+        margin-left: 0;
+        padding: 18px 16px 48px;
+      }
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-topbar">
+    <span>BA SPEC — XE BUÝT NGỌC THANH</span>
+    <button class="menu-btn" onclick="toggleSidebar()">☰ Menu</button>
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">Business Analysis Spec</div>
+      <div class="sidebar-title">Xe buýt NGỌC THANH</div>
+      <div class="sidebar-sub">Phạm vi: Tỉnh Đồng Tháp • Draft v1.0</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">1. Phân tích & Nghiệp vụ</div>
+      <a href="#overview" class="nav-link active">Tổng quan dự án</a>
+      <a href="#actors" class="nav-link">Đối tượng & Phân quyền</a>
+      <a href="#rules" class="nav-link">Quy tắc nghiệp vụ (BR)</a>
+      <a href="#flows" class="nav-link">Luồng nghiệp vụ chính</a>
+      <a href="#reports" class="nav-link">Báo cáo & Đối soát</a>
+      <a href="#integrations" class="nav-link">Tích hợp & Hạ tầng</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">2. Làm rõ & Mockup UI</div>
+      <a href="#gaps" class="nav-link">Mâu thuẫn & Rủi ro <span class="nav-badge">5</span></a>
+      <a href="#questions" class="nav-link">Câu hỏi làm rõ KH <span class="nav-badge">14</span></a>
+      <a href="#mockups" class="nav-link">Mockup UI màn hình <span class="nav-badge">6</span></a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- SECTION 1: OVERVIEW -->
+    <section id="overview">
+      <div class="section-header">
+        <h2>1. Tổng quan hệ thống Quản lý & Bán vé Xe buýt NGỌC THANH</h2>
+        <span class="section-tag">Phạm vi nội tỉnh Đồng Tháp</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="kpi-box">
+          <div class="kpi-label">Quy mô mạng lưới</div>
+          <div class="kpi-value">10 tuyến • 20 chuyến/ngày</div>
+          <div style="font-size:12px;color:#64748b;margin-top:4px;">2 chuyến/ngày/tuyến (cần xác nhận 2 chiều/lượt)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Đội xe & Điểm dừng</div>
+          <div class="kpi-value">10 xe (29 chỗ) • 12 trạm</div>
+          <div style="font-size:12px;color:#64748b;margin-top:4px;">2 trạm chính + 10 trạm trung chuyển + đón dọc đường</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Chính sách giá & Hủy</div>
+          <div class="kpi-value">5.000đ / km • Trước 2h</div>
+          <div style="font-size:12px;color:#64748b;margin-top:4px;">Hủy & hoàn tiền trước giờ khởi hành ≥ 2 tiếng</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h3>Mục tiêu hệ thống</h3>
+        <p>
+          Xây dựng nền tảng quản lý vận hành và bán vé xe buýt cho nhà xe <strong>NGỌC THANH</strong> hoạt động trong phạm vi tỉnh <strong>Đồng Tháp</strong>. Hệ thống hỗ trợ khách hàng tra cứu tuyến/chuyến, đặt vé có số ghế, nhận vé kèm mã QR + mã xác nhận và nhắc giờ qua SMS; hỗ trợ lơ xe/tài xế soát vé & check-in (kể cả khách đón dọc đường); hỗ trợ nhân viên đối soát doanh thu định kỳ tháng và xuất báo cáo; đồng thời cho phép Admin cấu hình tuyến, lịch chạy, trạm và theo dõi GPS/thanh toán điện tử.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 2: ACTORS -->
+    <section id="actors">
+      <div class="section-header">
+        <h2>2. Đối tượng sử dụng (Actors) & Phân quyền</h2>
+        <span class="section-tag">5 nhóm người dùng</span>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%;">Nhóm người dùng</th>
+              <th style="width:18%;">Tài khoản</th>
+              <th style="width:44%;">Chức năng & Trách nhiệm chính</th>
+              <th style="width:20%;">Ghi chú nghiệp vụ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Khách hàng</strong></td>
+              <td>Có đăng ký tài khoản</td>
+              <td>Tìm tuyến/chuyến, chọn điểm lên/xuống, đặt vé & chọn số ghế, thanh toán (chuyển khoản / tiền mặt / TT điện tử), xem vé (QR + mã số, nơi đậu, biển số), hủy vé trước 2 tiếng, nhận SMS.</td>
+              <td>Có thể lên/xuống dọc đường ngoài trạm (cần mã check-in).</td>
+            </tr>
+            <tr>
+              <td><strong>Lơ xe</strong></td>
+              <td>Có tài khoản</td>
+              <td>Kiểm tra vé khi khách lên xe, quét QR hoặc nhập mã số xác nhận check-in (bao gồm khách đón dọc đường).</td>
+              <td>Chịu trách nhiệm soát vé trực tiếp trên xe.</td>
+            </tr>
+            <tr>
+              <td><strong>Tài xế</strong></td>
+              <td>Có tài khoản</td>
+              <td>Vận hành chuyến theo lịch, xem thông tin tuyến/chuyến/trạm, hỗ trợ theo dõi hành trình/GPS (cần làm rõ quyền thao tác trên app/web).</td>
+              <td>Đã ghi nhận có tài khoản riêng trên hệ thống.</td>
+            </tr>
+            <tr>
+              <td><strong>Nhân viên</strong></td>
+              <td>Có tài khoản nội bộ</td>
+              <td>Đối soát và duyệt doanh thu theo chu kỳ tháng; xem/xuất báo cáo doanh thu theo tuyến, số vé đã bán (cần làm rõ nghiệp vụ bán vé tại trạm chính).</td>
+              <td>Trạm trung chuyển <strong>không</strong> bán vé.</td>
+            </tr>
+            <tr>
+              <td><strong>Admin</strong></td>
+              <td>Có tài khoản quản trị</td>
+              <td>Cập nhật thông tin tuyến, lịch chạy, trạm; quản lý phương tiện, tài khoản nhân sự, cấu hình giá/chính sách; giám sát hệ thống, GPS và báo cáo tổng hợp.</td>
+              <td>Đầu mối cập nhật dữ liệu vận hành cốt lõi.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: BUSINESS RULES -->
+    <section id="rules">
+      <div class="section-header">
+        <h2>3. Quy tắc nghiệp vụ (Business Rules)</h2>
+        <span class="section-tag">BR-01 → BR-11</span>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:10%;">Mã</th>
+              <th style="width:25%;">Hạng mục</th>
+              <th style="width:65%;">Quy tắc đã ghi nhận từ khách hàng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>BR-01</strong></td>
+              <td>Phạm vi & Hạ tầng</td>
+              <td>Hoạt động trong tỉnh Đồng Tháp; gồm <strong>2 trạm chính</strong> và <strong>10 trạm trung chuyển</strong>; đội xe gồm <strong>10 xe 29 chỗ</strong> (dạng xe ngồi).</td>
+            </tr>
+            <tr>
+              <td><strong>BR-02</strong></td>
+              <td>Tần suất khai thác</td>
+              <td>Có <strong>10 tuyến</strong>, mỗi tuyến chạy <strong>2 chuyến/ngày</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-03</strong></td>
+              <td>Giá vé</td>
+              <td>Tính theo quãng đường (km), đơn giá <strong>5.000đ / 1 km</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-04</strong></td>
+              <td>Đặt chỗ & Ghế ngồi</td>
+              <td>Đặt vé có <strong>số trên ghế</strong> để vào ngồi. <strong>Không được đổi ghế</strong> trong vé xe sau khi đặt.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-05</strong></td>
+              <td>Bán vé tại trạm</td>
+              <td><strong>Trạm trung chuyển không có bán vé</strong> (cần làm rõ kênh bán vé tại 2 trạm chính và online).</td>
+            </tr>
+            <tr>
+              <td><strong>BR-06</strong></td>
+              <td>Đón/trả dọc đường</td>
+              <td>Khách được lên/xuống dọc đường ngoài các trạm; khi lên xe bắt buộc phải có <strong>mã check-in</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-07</strong></td>
+              <td>Soát vé & Check-in</td>
+              <td>Khi mua vé có mã; vé có <strong>mã QR</strong> và <strong>mã số</strong> để xác nhận check-in. <strong>Lơ xe</strong> kiểm tra vé khi khách lên xe. Vé hiển thị <strong>nơi đậu xe</strong> và <strong>biển số xe</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-08</strong></td>
+              <td>Hủy & Hoàn vé</td>
+              <td><strong>Trước 2 tiếng</strong> so với mốc thời gian quy định được hủy vé, được hoàn vé và hoàn giá tiền.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-09</strong></td>
+              <td>Thông báo SMS</td>
+              <td>Gửi thông tin vé và nhắc giờ khởi hành qua kênh <strong>SMS</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-10</strong></td>
+              <td>Quản trị danh mục</td>
+              <td>Thông tin <strong>tuyến, lịch chạy, trạm</strong> do <strong>Admin</strong> cập nhật.</td>
+            </tr>
+            <tr>
+              <td><strong>BR-11</strong></td>
+              <td>Đối soát & Báo cáo</td>
+              <td>Đối soát doanh thu theo <strong>chu kỳ tháng</strong>; <strong>Nhân viên</strong> đối soát và duyệt. Báo cáo cần có: doanh thu theo tuyến, số vé đã bán; cân nhắc xuất Excel/PDF và gửi cơ quan quản lý nhà nước.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 4: FLOWS -->
+    <section id="flows">
+      <div class="section-header">
+        <h2>4. Luồng nghiệp vụ chính</h2>
+        <span class="section-tag">End-to-End Flows</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Luồng 1: Đặt vé & Nhận vé</h3>
+          <ol style="padding-left:18px;">
+            <li>Khách đăng nhập tài khoản, chọn tuyến, chuyến/ngày, điểm lên và điểm xuống (tại trạm hoặc dọc đường).</li>
+            <li>Hệ thống tính quãng đường (km) và thành tiền theo đơn giá <strong>5.000đ/km</strong> (cần làm rõ cách tính km khi đón/trả dọc đường).</li>
+            <li>Khách chọn số ghế trống trên sơ đồ xe 29 chỗ (lưu ý: không đổi ghế sau khi đặt).</li>
+            <li>Khách chọn phương thức thanh toán (chuyển khoản, tiền mặt, hoặc cổng thanh toán điện tử tích hợp).</li>
+            <li>Hệ thống phát hành vé gồm: <strong>mã QR + mã số check-in</strong>, thông tin ghế, <strong>nơi đậu xe</strong>, <strong>biển số xe</strong>; đồng thời gửi <strong>SMS</strong> xác nhận vé & nhắc giờ.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Luồng 2: Soát vé, Lên xe dọc đường & Hủy vé</h3>
+          <ol style="padding-left:18px;">
+            <li><strong>Lên xe / Đón dọc đường:</strong> Lơ xe kiểm tra vé bằng cách quét QR hoặc nhập mã số xác nhận check-in (áp dụng cho cả khách đón ngoài trạm).</li>
+            <li><strong>Hủy vé:</strong> Khách yêu cầu hủy vé trước mốc 2 tiếng → hệ thống kiểm tra điều kiện thời gian → cập nhật trạng thái hủy, nhả ghế và xử lý hoàn tiền.</li>
+            <li><strong>Đối soát tháng:</strong> Cuối chu kỳ tháng, Nhân viên tổng hợp doanh thu, số vé bán ra, đối chiếu dữ liệu thanh toán/vé và thực hiện duyệt đối soát.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: REPORTS & RECONCILIATION -->
+    <section id="reports">
+      <div class="section-header">
+        <h2>5. Báo cáo & Đối soát doanh thu</h2>
+        <span class="section-tag">Chu kỳ tháng</span>
+      </div>
+
+      <div class="card">
+        <ul class="clean-list">
+          <li><strong>Chu kỳ đối soát:</strong> Theo tháng; <strong>Nhân viên</strong> thực hiện đối soát và duyệt.</li>
+          <li><strong>Báo cáo cốt lõi đã nêu:</strong> Doanh thu theo tuyến; số lượng vé đã bán.</li>
+          <li><strong>Xuất dữ liệu & Báo cáo cơ quan quản lý nhà nước:</strong> Khách hàng đề cập nhu cầu xuất <strong>Excel / PDF</strong> và khả năng gửi cho <strong>cơ quan quản lý nhà nước</strong> — cần chốt mẫu biểu chuẩn, định dạng và tần suất gửi.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SECTION 6: INTEGRATIONS & TECH NOTES -->
+    <section id="integrations">
+      <div class="section-header">
+        <h2>6. Tích hợp hệ thống & Ghi nhận từ phía Dev</h2>
+        <span class="section-tag">Integrations & Dev Notes</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Hệ thống tích hợp đã nhắc tới</h3>
+          <ul class="clean-list">
+            <li><strong>Thanh toán điện tử:</strong> Hỗ trợ chuyển khoản, tiền mặt và tích hợp thanh toán điện tử (cần xác định cổng/app cụ thể).</li>
+            <li><strong>GPS:</strong> Tích hợp dữ liệu GPS (cần làm rõ nhà cung cấp/thiết bị GPS hiện có trên 10 xe và mục đích hiển thị cho Admin/Tài xế/Khách).</li>
+            <li><strong>SMS Gateway:</strong> Gửi thông tin vé và nhắc giờ khởi hành qua SMS.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Điểm Dev đang lưu ý & hỏi ngược</h3>
+          <ul class="clean-list">
+            <li><strong>UI Khách hàng:</strong> Màu sắc, bộ icon mong muốn của nhà xe.</li>
+            <li><strong>Quy trình đặt vé:</strong> Bao nhiêu bước để tối ưu trải nghiệm và giảm rớt đơn.</li>
+            <li><strong>Thời gian giao sản phẩm (SLA/Timeline):</strong> Khách hàng yêu cầu bàn giao trong bao lâu.</li>
+            <li><strong>Thanh toán trực tuyến:</strong> Sẽ tích hợp qua app/cổng nào (MoMo, ZaloPay, VNPay, QR ngân hàng...).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: GAPS & CONFLICTS -->
+    <section id="gaps">
+      <div class="section-header">
+        <h2>7. Điểm chưa rõ, mâu thuẫn & Rủi ro nghiệp vụ</h2>
+        <span class="section-tag">BA Risk Analysis</span>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:12%;">Mã</th>
+              <th style="width:28%;">Vấn đề</th>
+              <th style="width:60%;">Phân tích của BA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pill-warn">Rủi ro 1</span></td>
+              <td>Đón dọc đường vs. Có số ghế</td>
+              <td>Khách có thể lên/xuống dọc đường ngoài trạm nhưng đặt vé lại có số ghế và không được đổi ghế. Cần làm rõ: khách dọc đường có chọn ghế cố định trên chuyến không, hay có phân biệt vé ngồi có ghế vs. vé dọc đường?</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-warn">Rủi ro 2</span></td>
+              <td>Tính giá 5.000đ/km khi đón dọc đường</td>
+              <td>Cách tính km giữa 2 trạm có thể cấu hình cố định theo bảng khoảng cách trạm-trạm, nhưng nếu khách lên/xuống dọc đường thì tính theo km thực tế đoạn đi hay tính theo trạm gần nhất?</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-err">Mâu thuẫn 3</span></td>
+              <td>Thanh toán "tiền mặt" khi đặt vé</td>
+              <td>Khách hàng đặt vé qua hệ thống/tài khoản có thanh toán tiền mặt không? Nếu có, tiền mặt thu ở đâu khi trạm trung chuyển <em>không bán vé</em> và lơ xe chỉ kiểm tra vé?</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-warn">Rủi ro 4</span></td>
+              <td>Mốc "trước 2 tiếng" hủy & hoàn vé</td>
+              <td>Mốc 2 tiếng tính trước giờ xe xuất bến tại trạm đầu tuyến hay trước giờ xe dự kiến tới điểm đón của khách? Quy định hoàn tiền mặt vs. hoàn qua cổng/chuyển khoản ra sao?</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-info">Cần chốt 5</span></td>
+              <td>2 chuyến/ngày/tuyến × 10 tuyến</td>
+              <td>Mỗi tuyến chạy 2 chuyến/ngày nghĩa là 1 chiều đi + 1 chiều về (mỗi chiều 1 chuyến), hay mỗi chiều 2 chuyến? Với 10 xe 29 chỗ và 10 tuyến (20 chuyến/ngày), cần đối chiếu lịch quay vòng xe.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 8: CLARIFICATION QUESTIONS -->
+    <section id="questions">
+      <div class="section-header">
+        <h2>8. Danh sách câu hỏi cần làm rõ với khách hàng</h2>
+        <span class="section-tag">14 câu hỏi ưu tiên</span>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterQ('all', this)">Tất cả (14)</button>
+        <button class="filter-btn" onclick="filterQ('booking', this)">Bán vé & Giá</button>
+        <button class="filter-btn" onclick="filterQ('ops', this)">Vận hành & Soát vé</button>
+        <button class="filter-btn" onclick="filterQ('finance', this)">Thanh toán & Báo cáo</button>
+        <button class="filter-btn" onclick="filterQ('tech', this)">Tích hợp, UI & Timeline</button>
+      </div>
+
+      <div class="card">
+        <table id="qTable">
+          <thead>
+            <tr>
+              <th style="width:9%;">Mã</th>
+              <th style="width:16%;">Nhóm</th>
+              <th style="width:55%;">Câu hỏi gửi khách hàng NGỌC THANH</th>
+              <th style="width:20%;">Mức độ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="booking">
+              <td><strong>Q-01</strong></td>
+              <td>Bán vé & Giá</td>
+              <td>Ngoài đặt qua tài khoản khách hàng, hệ thống có bán vé tại <strong>2 trạm chính</strong> hoặc trên xe không? Nếu có, ai là người bán vé và thao tác trên màn hình nào?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="booking">
+              <td><strong>Q-02</strong></td>
+              <td>Bán vé & Giá</td>
+              <td>Giá <strong>5.000đ/km</strong> được tính dựa trên khoảng cách cấu hình giữa điểm lên – điểm xuống hay lấy từ bản đồ/GPS? Nếu khách đón/trả dọc đường thì tính km như thế nào?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="booking">
+              <td><strong>Q-03</strong></td>
+              <td>Bán vé & Giá</td>
+              <td>Khách lên/xuống dọc đường có bắt buộc chọn số ghế trên xe 29 chỗ không? Nếu xe hết ghế nhưng còn chỗ đứng/linh hoạt (nếu có) thì xử lý thế nào?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="booking">
+              <td><strong>Q-04</strong></td>
+              <td>Bán vé & Giá</td>
+              <td>Mốc <strong>trước 2 tiếng</strong> để hủy & hoàn vé được tính theo <em>giờ khởi hành của chuyến</em> hay <em>giờ khách lên xe</em>? Sau 2 tiếng (hoặc xe đã chạy) thì có cho hủy/hoàn đặc biệt không?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="ops">
+              <td><strong>Q-05</strong></td>
+              <td>Vận hành & Soát vé</td>
+              <td>Mỗi tuyến chạy <strong>2 chuyến/ngày</strong> là 1 lượt đi + 1 lượt về (tổng 2 chuyến/ngày), hay mỗi chiều 2 chuyến? Thời gian giãn cách giữa các chuyến ra sao?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="ops">
+              <td><strong>Q-06</strong></td>
+              <td>Vận hành & Soát vé</td>
+              <td>Khi khách đón dọc đường, họ lấy <strong>mã check-in</strong> từ đâu (đã có sẵn trên vé khi đặt, hay lơ xe cấp/xác nhận trên ứng dụng)?</td>
+              <td><span class="pill pill-warn">Quan trọng</span></td>
+            </tr>
+            <tr data-cat="ops">
+              <td><strong>Q-07</strong></td>
+              <td>Vận hành & Soát vé</td>
+              <td><strong>Tài xế</strong> có tài khoản trên hệ thống thì dùng để làm gì cụ thể (xem lịch chạy, bấm bắt đầu/kết thúc chuyến, xem vị trí GPS) so với <strong>Lơ xe</strong>?</td>
+              <td><span class="pill pill-warn">Quan trọng</span></td>
+            </tr>
+            <tr data-cat="ops">
+              <td><strong>Q-08</strong></td>
+              <td>Vận hành & Soát vé</td>
+              <td>Thông tin <strong>"nơi đậu xe"</strong> trên vé là vị trí đỗ tại trạm đón cụ thể hay điểm dừng/đón cố định của chuyến? Ai sẽ cập nhật thông tin này?</td>
+              <td><span class="pill pill-info">Nên làm rõ</span></td>
+            </tr>
+            <tr data-cat="finance">
+              <td><strong>Q-09</strong></td>
+              <td>Thanh toán & Báo cáo</td>
+              <td>Với hình thức <strong>tiền mặt</strong>, khách thanh toán ở đâu nếu trạm trung chuyển không bán vé? Khi hủy vé trước 2 tiếng, tiền vé được hoàn về kênh nào (ví/tài khoản, chuyển khoản, hay nhận trực tiếp)?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="finance">
+              <td><strong>Q-10</strong></td>
+              <td>Thanh toán & Báo cáo</td>
+              <td>Báo cáo gửi cho <strong>cơ quan quản lý nhà nước</strong> cần theo mẫu biểu nào (ví dụ Sở Xây dựng / Sở GTVT / thuế...), định dạng gì (Excel/PDF/XML) và gửi định kỳ nào?</td>
+              <td><span class="pill pill-warn">Quan trọng</span></td>
+            </tr>
+            <tr data-cat="finance">
+              <td><strong>Q-11</strong></td>
+              <td>Thanh toán & Báo cáo</td>
+              <td>Ngoài <em>doanh thu theo tuyến</em> và <em>số vé đã bán</em>, báo cáo đối soát tháng có cần tách riêng doanh thu theo kênh thanh toán, vé đã hủy/hoàn, hoặc doanh thu theo từng xe/tài xế không?</td>
+              <td><span class="pill pill-info">Nên làm rõ</span></td>
+            </tr>
+            <tr data-cat="tech">
+              <td><strong>Q-12</strong></td>
+              <td>Tích hợp, UI & Timeline</td>
+              <td>Nhà xe đã có sẵn tài khoản/cổng <strong>thanh toán điện tử</strong> hay <strong>GPS</strong> nào chưa (tên nhà cung cấp, API/tài liệu kỹ thuật)?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+            <tr data-cat="tech">
+              <td><strong>Q-13</strong></td>
+              <td>Tích hợp, UI & Timeline</td>
+              <td>Khách hàng mong muốn <strong>màu sắc chủ đạo, phong cách icon/giao diện</strong> và nền tảng nào cho khách hàng (Web responsive, Mobile App iOS/Android, hay Zalo Mini App)?</td>
+              <td><span class="pill pill-warn">Quan trọng</span></td>
+            </tr>
+            <tr data-cat="tech">
+              <td><strong>Q-14</strong></td>
+              <td>Tích hợp, UI & Timeline</td>
+              <td>Thời gian dự kiến <strong>bàn giao sản phẩm</strong> (hoặc chia giai đoạn MVP) mong muốn của khách hàng là bao lâu?</td>
+              <td><span class="pill pill-err">Bắt buộc</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 9: UI MOCKUPS -->
+    <section id="mockups">
+      <div class="section-header">
+        <h2>9. Mockup UI các màn hình chính</h2>
+        <span class="section-tag">Wireframe đề xuất (6 màn hình)</span>
+      </div>
+
+      <div class="mockup-tabs">
+        <button class="mockup-tab active" onclick="openMockup('m1', this)">1. Đặt vé & Chọn ghế (KH)</button>
+        <button class="mockup-tab" onclick="openMockup('m2', this)">2. Vé điện tử & QR (KH)</button>
+        <button class="mockup-tab" onclick="openMockup('m3', this)">3. Hủy vé & Lịch sử (KH)</button>
+        <button class="mockup-tab" onclick="openMockup('m4', this)">4. Soát vé & Check-in (Lơ xe)</button>
+        <button class="mockup-tab" onclick="openMockup('m5', this)">5. Đối soát & Báo cáo (NV)</button>
+        <button class="mockup-tab" onclick="openMockup('m6', this)">6. Quản lý Tuyến/Trạm (Admin)</button>
+      </div>
+
+      <!-- M1 -->
+      <div id="m1" class="mockup-panel active">
+        <div class="card">
+          <h3>Màn hình 1: Đặt vé & Chọn ghế (Khách hàng — Đề xuất quy trình 3 bước)</h3>
+          <p style="font-size:13px;color:#64748b;margin-bottom:14px;">
+            Gợi ý tối ưu cho câu hỏi của Dev về số bước đặt vé: <strong>Bước 1:</strong> Chọn tuyến, điểm lên/xuống & chuyến → <strong>Bước 2:</strong> Chọn ghế (không đổi ghế sau đặt) → <strong>Bước 3:</strong> Xác nhận & Thanh toán.
+          </p>
+          <div class="phone-frame">
+            <div class="phone-status"><span>09:41</span><span>NGỌC THANH • ĐT</span></div>
+            <div class="phone-appbar"><span>Đặt vé xe buýt</span><span>Bước 2/3</span></div>
+            <div class="phone-body">
+              <div class="mock-box">
+                <div class="mock-label">TUYẾN & CHUYẾN ĐÃ CHỌN</div>
+                <div><strong>Tuyến 01:</strong> Trạm chính Cao Lãnh → Trạm chính Sa Đéc</div>
+                <div style="color:#64748b;font-size:11.5px;">Chuyến 08:00 • Lên: Trạm TC Mỹ Trà • Xuống: Dọc đường QL80 (Km 18)</div>
+                <div style="margin-top:6px;color:#0284c7;font-weight:700;">Quãng đường: 18 km × 5.000đ = 90.000đ</div>
+              </div>
+
+              <div class="mock-box">
+                <div class="mock-label">CHỌN SỐ GHẾ (XE 29 CHỖ — KHÔNG ĐỔI GHẾ SAU KHI ĐẶT)</div>
+                <div style="display:flex;gap:10px;font-size:10.5px;margin-bottom:6px;">
+                  <span>🟩 Trống</span>
+                  <span>🟦 Đang chọn</span>
+                  <span>⬜ Đã đặt</span>
+                </div>
+                <div class="seat-grid">
+                  <div class="seat seat-booked">A01</div>
+                  <div class="seat seat-booked">A02</div>
+                  <div class="seat seat-avail">A03</div>
+                  <div class="seat seat-avail">A04</div>
+                  <div class="seat seat-picked">B01</div>
+                  <div class="seat seat-avail">B02</div>
+                  <div class="seat seat-avail">B03</div>
+                  <div class="seat seat-booked">B04</div>
+                  <div class="seat seat-avail">C01</div>
+                  <div class="seat seat-avail">C02</div>
+                  <div class="seat seat-avail">C03</div>
+                  <div class="seat seat-avail">C04</div>
+                </div>
+              </div>
+
+              <div class="mock-btn">Tiếp tục thanh toán (Ghế B01 • 90.000đ)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M2 -->
+      <div id="m2" class="mockup-panel">
+        <div class="card">
+          <h3>Màn hình 2: Vé điện tử, QR & Mã Check-in (Khách hàng)</h3>
+          <div class="phone-frame">
+            <div class="phone-status"><span>09:45</span><span>Vé đã xác nhận</span></div>
+            <div class="phone-appbar"><span>Vé của tôi #NT202601</span><span>SMS Đã gửi</span></div>
+            <div class="phone-body">
+              <div class="mock-box" style="text-align:center;">
+                <div class="mock-label">MÃ QR & MÃ XÁC NHẬN CHECK-IN</div>
+                <div class="qr-placeholder">[ QR CODE ]<br/>SOÁT VÉ</div>
+                <div style="font-size:16px;font-weight:800;letter-spacing:2px;color:#0f172a;">CHK-849201</div>
+                <div style="font-size:11px;color:#64748b;">Xuất trình mã QR hoặc mã số khi lên xe / đón dọc đường</div>
+              </div>
+
+              <div class="mock-box">
+                <div><strong>Biển số xe:</strong> 66B-012.34 (Xe 29 chỗ)</div>
+                <div><strong>Nơi đậu xe:</strong> Bãi xe số 02 — Cổng A Trạm TC Mỹ Trà</div>
+                <div><strong>Số ghế:</strong> B01 <em>(Không đổi ghế)</em></div>
+                <div><strong>Khởi hành:</strong> 08:00 • Hôm nay</div>
+                <div><strong>Giá vé:</strong> 90.000đ (Đã thanh toán)</div>
+              </div>
+
+              <div class="mock-btn mock-btn-secondary">Hủy vé (Khả dụng trước 06:00)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M3 -->
+      <div id="m3" class="mockup-panel">
+        <div class="card">
+          <h3>Màn hình 3: Hủy vé & Lịch sử vé (Khách hàng)</h3>
+          <div class="phone-frame">
+            <div class="phone-status"><span>05:30</span><span>Còn 2h30p tới giờ chạy</span></div>
+            <div class="phone-appbar"><span>Lịch sử & Hủy vé</span><span>Tài khoản KH</span></div>
+            <div class="phone-body">
+              <div class="mock-box">
+                <div style="display:flex;justify-content:space-between;">
+                  <strong>#NT202601 • Ghế B01</strong>
+                  <span class="pill pill-ok">Đủ điều kiện hủy</span>
+                </div>
+                <div style="font-size:11.5px;color:#64748b;margin:4px 0;">Tuyến 01 • Khởi hành 08:00 • Giá: 90.000đ</div>
+                <div class="callout-warn" style="margin-top:6px;padding:8px;font-size:11px;">
+                  Hủy trước giờ quy định ≥ 2 tiếng: được hủy vé và hoàn tiền theo chính sách.
+                </div>
+                <div class="mock-btn" style="background:#dc2626;margin-top:8px;">Xác nhận hủy & hoàn vé</div>
+              </div>
+
+              <div class="mock-box" style="opacity:0.8;">
+                <div style="display:flex;justify-content:space-between;">
+                  <strong>#NT202588 • Ghế A05</strong>
+                  <span class="pill pill-info">Đã đi</span>
+                </div>
+                <div style="font-size:11.5px;color:#64748b;">Tuyến 04 • Đã check-in lúc 06:15</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M4 -->
+      <div id="m4" class="mockup-panel">
+        <div class="card">
+          <h3>Màn hình 4: Soát vé & Xác nhận Check-in (Lơ xe)</h3>
+          <div class="phone-frame">
+            <div class="phone-status"><span>08:05</span><span>Xe 66B-012.34</span></div>
+            <div class="phone-appbar"><span>Soát vé & Check-in</span><span>Tuyến 01</span></div>
+            <div class="phone-body">
+              <div class="mock-box" style="text-align:center;">
+                <div class="mock-label">QUÉT MÃ QR HOẶC NHẬP MÃ CHECK-IN</div>
+                <div class="qr-placeholder" style="height:82px;">[ CAMERA QUÉT QR ]</div>
+                <div class="mock-input" style="margin-bottom:6px;">Nhập mã số check-in: CHK-849201</div>
+                <div class="mock-btn">Xác nhận Check-in lên xe</div>
+              </div>
+
+              <div class="mock-box">
+                <div class="mock-label">KHÁCH ĐÓN DỌC ĐƯỜNG / DANH SÁCH CHUYẾN</div>
+                <div style="font-size:12px;margin-bottom:4px;">• <strong>CHK-849201</strong> — Ghế B01 — Đón dọc đường QL80 <span class="pill pill-ok">Đã check-in</span></div>
+                <div style="font-size:12px;">• <strong>CHK-849215</strong> — Ghế A03 — Trạm TC Mỹ Trà <span class="pill pill-warn">Chờ lên xe</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M5 -->
+      <div id="m5" class="mockup-panel">
+        <div class="card">
+          <h3>Màn hình 5: Đối soát doanh thu tháng & Báo cáo (Nhân viên)</h3>
+          <div class="web-frame">
+            <div class="web-topbar">
+              <span>NGỌC THANH PORTAL — NHÂN VIÊN ĐỐI SOÁT</span>
+              <span>Kỳ đối soát: Tháng 12/2026</span>
+            </div>
+            <div class="web-content">
+              <div class="grid-3" style="margin-bottom:12px;">
+                <div class="kpi-box">
+                  <div class="kpi-label">TỔNG VÉ ĐÃ BÁN</div>
+                  <div class="kpi-value">4.280 vé</div>
+                </div>
+                <div class="kpi-box">
+                  <div class="kpi-label">DOANH THU KỲ THÁNG</div>
+                  <div class="kpi-value">268.400.000đ</div>
+                </div>
+                <div class="kpi-box">
+                  <div class="kpi-label">TRẠNG THÁI ĐỐI SOÁT</div>
+                  <div class="kpi-value"><span class="pill pill-warn">Chờ duyệt kỳ tháng</span></div>
+                </div>
+              </div>
+
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tuyến xe</th>
+                    <th>Số vé bán</th>
+                    <th>Vé hủy (≥2h)</th>
+                    <th>Doanh thu</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Tuyến 01: Cao Lãnh – Sa Đéc</td>
+                    <td>620</td>
+                    <td>14</td>
+                    <td>38.500.000đ</td>
+                    <td><span class="pill pill-ok">Khớp số liệu</span></td>
+                  </tr>
+                  <tr>
+                    <td>Tuyến 02: Cao Lãnh – Hồng Ngự</td>
+                    <td>510</td>
+                    <td>9</td>
+                    <td>42.100.000đ</td>
+                    <td><span class="pill pill-warn">Cần kiểm tra</span></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+                <button class="filter-btn active">Duyệt đối soát tháng</button>
+                <button class="filter-btn">Xuất Excel</button>
+                <button class="filter-btn">Xuất PDF</button>
+                <button class="filter-btn">Báo cáo cơ quan QLNN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- M6 -->
+      <div id="m6" class="mockup-panel">
+        <div class="card">
+          <h3>Màn hình 6: Quản lý Tuyến, Lịch chạy & Trạm (Admin)</h3>
+          <div class="web-frame">
+            <div class="web-topbar">
+              <span>NGỌC THANH ADMIN — CẤU HÌNH VẬN HÀNH & GPS</span>
+              <span>2 Trạm chính • 10 Trạm TC • 10 Xe (29 chỗ)</span>
+            </div>
+            <div class="web-content">
+              <div class="grid-2">
+                <div class="mock-box">
+                  <div class="mock-label">CẬP NHẬT TUYẾN & LỊCH CHẠY (ADMIN)</div>
+                  <div class="mock-input">Tên tuyến: Tuyến 01 — Cao Lãnh – Sa Đéc</div>
+                  <div class="mock-input">Tần suất: 2 chuyến/ngày • Đơn giá: 5.000đ/km</div>
+                  <div class="mock-input">Xe phân công: 66B-012.34 (29 chỗ) • Tài xế & Lơ xe</div>
+                  <div class="mock-btn">Lưu cấu hình tuyến & lịch</div>
+                </div>
+                <div class="mock-box">
+                  <div class="mock-label">DANH MỤC TRẠM & QUY TẮC BÁN VÉ</div>
+                  <div style="font-size:12px;margin-bottom:6px;">• <strong>Trạm chính Cao Lãnh</strong> — <span class="pill pill-ok">Trạm chính</span></div>
+                  <div style="font-size:12px;margin-bottom:6px;">• <strong>Trạm TC Mỹ Trà</strong> — <span class="pill pill-warn">Trạm TC (Không bán vé)</span></div>
+                  <div style="font-size:12px;margin-bottom:10px;">• <strong>GPS & Thanh toán điện tử:</strong> <span class="pill pill-info">Trạng thái kết nối</span></div>
+                  <div class="mock-btn mock-btn-secondary">+ Thêm trạm / Điểm dừng</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    document.querySelectorAll('.nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.nav-link').forEach((l) => l.classList.remove('active'));
+        link.classList.add('active');
+        if (window.innerWidth <= 900) {
+          document.getElementById('sidebar').classList.remove('open');
+        }
+      });
+    });
+
+    function filterQ(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#qTable tbody tr').forEach((row) => {
+        if (cat === 'all' || row.getAttribute('data-cat') === cat) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    }
+
+    function openMockup(id, btn) {
+      document.querySelectorAll('.mockup-tab').forEach((t) => t.classList.remove('active'));
+      document.querySelectorAll('.mockup-panel').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+  </script>
+</body>
+</html>
